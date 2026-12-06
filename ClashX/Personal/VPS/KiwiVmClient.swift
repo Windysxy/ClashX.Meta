@@ -13,6 +13,31 @@ enum KiwiVmError: LocalizedError {
     case httpStatus(Int, String)
     case apiError(Int, String)
 
+    var isRateLimit: Bool {
+        switch self {
+        case let .httpStatus(code, snippet):
+            if code == 429 || code == 503 { return true }
+            let low = snippet.lowercased()
+            return low.contains("rate") || low.contains("limit") || low.contains("too many")
+        case let .apiError(_, message):
+            let low = message.lowercased()
+            return low.contains("rate") || low.contains("limit") || low.contains("too many") || low.contains("throttle")
+        case .invalidResponse:
+            return false
+        }
+    }
+
+    var isAuthOrClientError: Bool {
+        switch self {
+        case let .httpStatus(code, _):
+            return code == 400 || code == 401 || code == 403
+        case let .apiError(code, _):
+            return code != 0
+        case .invalidResponse:
+            return false
+        }
+    }
+
     var errorDescription: String? {
         switch self {
         case .invalidResponse:

@@ -25,6 +25,9 @@ struct VpsStatusView: View {
                     if let err = store.errorMessage {
                         errorBanner(err)
                     }
+                    if let notice = store.statusNotice {
+                        noticeBanner(notice)
+                    }
 
                     if store.accounts.isEmpty {
                         emptyStateCard
@@ -78,7 +81,7 @@ struct VpsStatusView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("搬瓦工 KiwiVM VPS 监控")
                     .font(.headline)
-                Text("直连 KiwiVM REST API v1（api.64clouds.com），凭据仅本地 0600 权限存储")
+                Text("纯手动刷新（无后台轮询）· 60 秒状态冷却 / 10 分钟趋势缓存 / 限流自动退避 5 分钟")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -189,6 +192,18 @@ struct VpsStatusView: View {
         }
         .padding(10)
         .background(Color.red.opacity(0.1))
+        .cornerRadius(8)
+    }
+
+    private func noticeBanner(_ message: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "clock.badge.checkmark").foregroundColor(.accentColor)
+            Text(message).font(.subheadline)
+            Spacer()
+            Button("关闭") { store.statusNotice = nil }.buttonStyle(.borderless)
+        }
+        .padding(10)
+        .background(Color.accentColor.opacity(0.08))
         .cornerRadius(8)
     }
 
