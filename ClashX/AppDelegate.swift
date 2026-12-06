@@ -114,6 +114,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         await AppVersionUtil.showUpgradeAlert()
         ICloudManager.shared.setup()
         TrafficStatsManager.shared.startObserving()
+        WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
 
         if WebPortalManager.hasWebProtal {
             WebPortalManager.shared.addWebProtalMenuItem(&statusMenu)

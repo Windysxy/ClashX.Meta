@@ -71,12 +71,14 @@ final class TrafficStatsManager: ObservableObject {
         pollTask = nil
         engine.finishActiveSession()
         persistToDisk()
+        WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
     }
 
     func clearAllHistory() {
         engine.clearAll()
         persistToDisk()
         revision += 1
+        WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
     }
 
     // MARK: - Queries for Views
@@ -157,6 +159,7 @@ final class TrafficStatsManager: ObservableObject {
         pollCount += 1
         if pollCount % flushEveryPolls == 0 {
             persistToDisk()
+            WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: false)
         }
         revision += 1
     }

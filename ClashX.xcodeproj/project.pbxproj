@@ -7,6 +7,11 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
+		A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */; };
+		A1B200030000000000000303 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
+		A1B200030000000000000304 /* ClashXWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000203 /* ClashXWidgetsBundle.swift */; };
+		A1B200030000000000000305 /* ClashXWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000206 /* ClashXWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A1B200020000000000000211 /* TrafficStatsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000211 /* TrafficStatsModels.swift */; };
 		A1B200020000000000000212 /* TrafficStatsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000212 /* TrafficStatsEngine.swift */; };
 		A1B200020000000000000213 /* TrafficStatsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000213 /* TrafficStatsManager.swift */; };
@@ -225,6 +230,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A1B200030000000000000406 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49CF3B1520CD7463001EBF94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A1B200030000000000000401;
+			remoteInfo = ClashXWidgets;
+		};
 		01F335B52AD10D0B0048AF77 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 49CF3B1520CD7463001EBF94 /* Project object */;
@@ -235,6 +247,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		A1B200030000000000000405 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A1B200030000000000000305 /* ClashXWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		01F3363F2AD10D0B0048AF77 /* Copy Files */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -259,6 +282,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B200030000000000000201 /* WidgetSharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedSnapshot.swift; sourceTree = "<group>"; };
+		A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotPublisher.swift; sourceTree = "<group>"; };
+		A1B200030000000000000203 /* ClashXWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClashXWidgetsBundle.swift; sourceTree = "<group>"; };
+		A1B200030000000000000204 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1B200030000000000000205 /* ClashXWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ClashXWidgets.entitlements; sourceTree = "<group>"; };
+		A1B200030000000000000206 /* ClashXWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ClashXWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B200010000000000000211 /* TrafficStatsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsModels.swift; sourceTree = "<group>"; };
 		A1B200010000000000000212 /* TrafficStatsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsEngine.swift; sourceTree = "<group>"; };
 		A1B200010000000000000213 /* TrafficStatsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsManager.swift; sourceTree = "<group>"; };
@@ -469,6 +498,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A1B200030000000000000403 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		01F336232AD10D0B0048AF77 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -503,6 +539,25 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1B200030000000000000101 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200030000000000000201 /* WidgetSharedSnapshot.swift */,
+				A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		A1B200030000000000000102 /* ClashXWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200030000000000000203 /* ClashXWidgetsBundle.swift */,
+				A1B200030000000000000204 /* Info.plist */,
+				A1B200030000000000000205 /* ClashXWidgets.entitlements */,
+			);
+			path = ClashXWidgets;
+			sourceTree = "<group>";
+		};
 		A1B200010000000000000104 /* Traffic */ = {
 			isa = PBXGroup;
 			children = (
@@ -545,6 +600,7 @@
 				A1B200010000000000000102 /* Nodes */,
 				A1B200010000000000000104 /* Traffic */,
 				A1B200010000000000000105 /* VPS */,
+				A1B200030000000000000101 /* Widgets */,
 			);
 			path = Personal;
 			sourceTree = "<group>";
@@ -942,6 +998,7 @@
 			children = (
 				49CF3B1F20CD7463001EBF94 /* ClashX */,
 				F9A7C06A2306E874007163C7 /* ProxyConfigHelper */,
+				A1B200030000000000000102 /* ClashXWidgets */,
 				49CF3B1E20CD7463001EBF94 /* Products */,
 				CF1AC9FACC36FCE7663C5583 /* Frameworks */,
 			);
@@ -952,6 +1009,7 @@
 			children = (
 				F9A7C0692306E874007163C7 /* com.metacubex.ClashX.ProxyConfigHelper */,
 				01F336442AD10D0B0048AF77 /* ClashX Meta.app */,
+				A1B200030000000000000206 /* ClashXWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1043,6 +1101,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A1B200030000000000000401 /* ClashXWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1B200030000000000000408 /* Build configuration list for PBXNativeTarget "ClashXWidgets" */;
+			buildPhases = (
+				A1B200030000000000000402 /* Sources */,
+				A1B200030000000000000403 /* Frameworks */,
+				A1B200030000000000000404 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ClashXWidgets;
+			productName = ClashXWidgets;
+			productReference = A1B200030000000000000206 /* ClashXWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		01F335B32AD10D0B0048AF77 /* ClashX Meta */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 01F336412AD10D0B0048AF77 /* Build configuration list for PBXNativeTarget "ClashX Meta" */;
@@ -1051,11 +1126,13 @@
 				01F336232AD10D0B0048AF77 /* Frameworks */,
 				01F336312AD10D0B0048AF77 /* Resources */,
 				01F3363F2AD10D0B0048AF77 /* Copy Files */,
+				A1B200030000000000000405 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				01F335B42AD10D0B0048AF77 /* PBXTargetDependency */,
+				A1B200030000000000000407 /* PBXTargetDependency */,
 			);
 			name = "ClashX Meta";
 			packageProductDependencies = (
@@ -1145,11 +1222,19 @@
 			targets = (
 				01F335B32AD10D0B0048AF77 /* ClashX Meta */,
 				F9A7C0682306E874007163C7 /* com.metacubex.ClashX.ProxyConfigHelper */,
+				A1B200030000000000000401 /* ClashXWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A1B200030000000000000404 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		01F336312AD10D0B0048AF77 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1175,12 +1260,23 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A1B200030000000000000402 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1B200030000000000000303 /* WidgetSharedSnapshot.swift in Sources */,
+				A1B200030000000000000304 /* ClashXWidgetsBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		01F335CC2AD10D0B0048AF77 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
 				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
+				A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */,
+				A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */,
 				A1B200020000000000000211 /* TrafficStatsModels.swift in Sources */,
 				A1B200020000000000000212 /* TrafficStatsEngine.swift in Sources */,
 				A1B200020000000000000213 /* TrafficStatsManager.swift in Sources */,
@@ -1374,6 +1470,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A1B200030000000000000407 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A1B200030000000000000401 /* ClashXWidgets */;
+			targetProxy = A1B200030000000000000406 /* PBXContainerItemProxy */;
+		};
 		01F335B42AD10D0B0048AF77 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = F9A7C0682306E874007163C7 /* com.metacubex.ClashX.ProxyConfigHelper */;
@@ -1430,6 +1531,61 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		A1B200030000000000000409 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = ClashXWidgets/ClashXWidgets.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClashXWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = v1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.metacubex.ClashX.meta.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A1B20003000000000000040A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = ClashXWidgets/ClashXWidgets.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 0;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ClashXWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = v1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.metacubex.ClashX.meta.Widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
 		01F336422AD10D0B0048AF77 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1743,6 +1899,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A1B200030000000000000408 /* Build configuration list for PBXNativeTarget "ClashXWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1B200030000000000000409 /* Debug */,
+				A1B20003000000000000040A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		01F336412AD10D0B0048AF77 /* Build configuration list for PBXNativeTarget "ClashX Meta" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -233,6 +233,7 @@ final class NodeStore: ObservableObject {
 
         guard let effective = effectiveSelectedNode else { return }
         statusMessage = "已选择节点：\(effective.name)"
+        WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
 
         // If core is currently running with PersonalNodes, switch live in PROXY group with zero disconnect
         if ConfigManager.shared.kernelState.isOperational {

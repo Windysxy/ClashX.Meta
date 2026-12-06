@@ -12,7 +12,10 @@ final class VpsMonitorStore: ObservableObject {
 
     @Published private(set) var accounts: [VpsAccountConfig] = []
     @Published var selectedAccountId: String? {
-        didSet { persistCache() }
+        didSet {
+            persistCache()
+            WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
+        }
     }
     @Published private(set) var snapshots: [String: VpsStatusSnapshot] = [:]
     @Published private(set) var usagePoints: [String: [VpsUsagePoint]] = [:]
@@ -119,6 +122,7 @@ final class VpsMonitorStore: ObservableObject {
                 }
             }
             persistCache()
+            WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
         } catch {
             errorMessage = error.localizedDescription
         }
