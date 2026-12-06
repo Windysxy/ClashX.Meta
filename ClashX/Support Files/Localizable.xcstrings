@@ -3318,6 +3318,23 @@
         }
       }
     },
+    "AI Quota": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 额度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 額度"
+          }
+        }
+      }
+    },
     "VPS": {
       "extractionState": "manual",
       "localizations": {

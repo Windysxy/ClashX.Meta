@@ -5,6 +5,7 @@
 //  Native macOS WidgetKit extension providing:
 //  1) ProxyTrafficWidget (systemSmall & systemMedium)
 //  2) VpsStatusWidget (systemSmall & systemMedium)
+//  3) AgentQuotaWidget (systemSmall & systemMedium)
 //
 
 import SwiftUI
@@ -51,7 +52,8 @@ struct ClashWidgetProvider: TimelineProvider {
                     monthProxyBytes: 0,
                     topApps: []
                 ),
-                vps: nil
+                vps: nil,
+                agentQuota: nil
             )
         let offsetsMin = [0, 1, 2, 5, 10, 15, 20, 30, 45, 60]
         let entries = offsetsMin.map { mins in
@@ -403,6 +405,236 @@ private struct VpsStatusWidgetView: View {
     }
 }
 
+// MARK: - 3. Agent Quota Widget (Antigravity)
+
+struct AgentQuotaWidget: Widget {
+    let kind = "ClashXAgentQuotaWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: ClashWidgetProvider()) { entry in
+            AgentQuotaWidgetView(entry: entry)
+                .applyWidgetBackground()
+        }
+        .configurationDisplayName("AI 额度监控")
+        .description("展示 Antigravity Gemini 与 Claude/GPT 的 5 小时与周剩余额度、重置倒计时及上次刷新时间。")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+private struct AgentQuotaWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ClashWidgetEntry
+
+    var body: some View {
+        if let quota = entry.envelope.agentQuota, !quota.groups.isEmpty {
+            switch family {
+            case .systemMedium:
+                mediumLayout(quota)
+            default:
+                smallLayout(quota)
+            }
+        } else {
+            unconfiguredView
+        }
+    }
+
+    private var unconfiguredView: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "sparkles")
+                .font(.title2)
+                .foregroundColor(.secondary)
+            Text("暂无 AI 额度数据")
+                .font(.caption.weight(.semibold))
+            Text("打开 ClashX Meta → AI 额度 点击刷新")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(8)
+    }
+
+    private func quotaColor(_ pct: Double) -> Color {
+        if pct <= 15 { return .red }
+        if pct <= 35 { return .orange }
+        return .green
+    }
+
+    private func smallLayout(_ quota: WidgetAgentQuotaSnapshot) -> some View {
+        let refreshedAgo = WidgetTimeFormat.relativeAgo(from: quota.fetchedAt, now: entry.date)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                Image(systemName: "sparkles")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(quota.hasError ? .orange : .accentColor)
+                Text(quota.providerName)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                Spacer(minLength: 2)
+                Text(refreshedAgo)
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+
+            ForEach(quota.groups.prefix(2)) { group in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(group.shortName)
+                        .font(.system(size: 10, weight: .semibold))
+                        .lineLimit(1)
+                    if let pct5h = group.fiveHourPercent {
+                        compactQuotaBar(label: "5h", percent: pct5h)
+                    }
+                    if let pctW = group.weeklyPercent {
+                        compactQuotaBar(label: "周", percent: pctW)
+                    }
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            Text(soonestResetHint(quota))
+                .font(.system(size: 9))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+        }
+        .padding(2)
+    }
+
+    private func compactQuotaBar(label: String, percent: Double) -> some View {
+        let tint = quotaColor(percent)
+        return HStack(spacing: 5) {
+            Text(label)
+                .font(.system(size: 9, weight: .medium, design: .monospaced))
+                .foregroundColor(.secondary)
+                .frame(width: 16, alignment: .leading)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.1))
+                    Capsule().fill(tint)
+                        .frame(width: geo.size.width * min(1.0, max(0.03, percent / 100.0)))
+                }
+            }
+            .frame(height: 5)
+            Text(String(format: "%.0f%%", percent))
+                .font(.system(size: 9, weight: .semibold, design: .monospaced))
+                .foregroundColor(tint)
+                .frame(width: 28, alignment: .trailing)
+        }
+    }
+
+    private func mediumLayout(_ quota: WidgetAgentQuotaSnapshot) -> some View {
+        let refreshedAgo = WidgetTimeFormat.relativeAgo(from: quota.fetchedAt, now: entry.date)
+        return VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(quota.hasError ? .orange : .accentColor)
+                Text("\(quota.providerName) 额度")
+                    .font(.subheadline.weight(.bold))
+                    .lineLimit(1)
+                Spacer()
+                if !quota.statusNote.isEmpty {
+                    Text(quota.statusNote)
+                        .font(.caption2.weight(.semibold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color.orange.opacity(0.16))
+                        .foregroundColor(.orange)
+                        .cornerRadius(4)
+                }
+            }
+
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(quota.groups.prefix(2)) { group in
+                    mediumGroupColumn(group)
+                }
+            }
+
+            Divider()
+
+            HStack(spacing: 8) {
+                Label(soonestResetHint(quota), systemImage: "clock")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                Label("上次刷新 \(refreshedAgo)", systemImage: "arrow.clockwise")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(2)
+    }
+
+    private func mediumGroupColumn(_ group: WidgetAgentQuotaGroup) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(group.shortName)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+
+            if let pct5h = group.fiveHourPercent {
+                mediumBucketRow(
+                    title: "5h",
+                    percent: pct5h,
+                    resetText: WidgetTimeFormat.resetCountdown(to: group.fiveHourResetAt, percent: pct5h, now: entry.date)
+                )
+            }
+
+            if let pctW = group.weeklyPercent {
+                mediumBucketRow(
+                    title: "周",
+                    percent: pctW,
+                    resetText: WidgetTimeFormat.resetCountdown(to: group.weeklyResetAt, percent: pctW, now: entry.date)
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func mediumBucketRow(title: String, percent: Double, resetText: String) -> some View {
+        let tint = quotaColor(percent)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(.secondary)
+                Text(String(format: "%.0f%%", percent))
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .foregroundColor(tint)
+                Spacer(minLength: 2)
+                Text(resetText)
+                    .font(.system(size: 9, design: .monospaced))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.1))
+                    Capsule().fill(tint)
+                        .frame(width: geo.size.width * min(1.0, max(0.03, percent / 100.0)))
+                }
+            }
+            .frame(height: 5)
+        }
+    }
+
+    private func soonestResetHint(_ quota: WidgetAgentQuotaSnapshot) -> String {
+        var best: (label: String, date: Date)?
+        for g in quota.groups {
+            if let d = g.fiveHourResetAt, d > entry.date {
+                if best == nil || d < best!.date { best = ("\(g.shortName) 5h", d) }
+            }
+            if let d = g.weeklyResetAt, d > entry.date {
+                if best == nil || d < best!.date { best = ("\(g.shortName) 周", d) }
+            }
+        }
+        guard let best else { return "所有窗口满额" }
+        let cd = WidgetTimeFormat.resetCountdown(to: best.date, percent: 0, now: entry.date)
+        return "\(best.label) \(cd)后重置"
+    }
+}
+
 // MARK: - Relative Time Formatter
 
 private enum WidgetTimeFormat {
@@ -415,6 +647,20 @@ private enum WidgetTimeFormat {
         if hours < 24 { return "\(hours) 小时前" }
         let days = hours / 24
         return "\(days) 天前"
+    }
+
+    static func resetCountdown(to resetAt: Date?, percent: Double, now: Date) -> String {
+        guard let resetAt else {
+            return percent >= 99.9 ? "满额" : "-"
+        }
+        let delta = Int(resetAt.timeIntervalSince(now))
+        if delta <= 0 { return "已重置" }
+        let days = delta / 86400
+        let hours = (delta % 86400) / 3600
+        let mins = (delta % 3600) / 60
+        if days > 0 { return "\(days)d \(hours)h" }
+        if hours > 0 { return "\(hours)h \(mins)m" }
+        return "\(max(1, mins))m"
     }
 }
 
@@ -439,5 +685,6 @@ struct ClashXWidgetsBundle: WidgetBundle {
     var body: some Widget {
         ProxyTrafficWidget()
         VpsStatusWidget()
+        AgentQuotaWidget()
     }
 }

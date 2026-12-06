@@ -31,10 +31,19 @@
   - 切入页面或切换账号复用 **2 分钟状态 TTL / 10 分钟趋势 TTL** 缓存；手动刷新带 **5 秒** 防抖。
   - 遇到 API 429 限流自动进入 **5 分钟** 退避冷却，避免叠加请求触发长期封禁。
 
-### 5. macOS 原生桌面小组件（WidgetKit：`ClashXWidgets`）
+### 5. AI 额度监控（侧边栏「AI 额度」· Antigravity）
+- **零凭据接触、走官方 CLI**：直接调用本机官方 `agy usage --json`（绝不读取或复用 OAuth 凭据/内部私有接口），展示 **Gemini Models** 与 **Claude & GPT** 各自的 **5 小时窗口** 与 **周窗口（Weekly）** 剩余百分比、进度条、精确重置倒计时与模型清单；底层按 Provider 抽象，便于后续扩展更多 Agent 平台。
+- **活动感知防风控调度**：
+  - **锁屏 / 休眠自动暂停**：监听 macOS 休眠与屏幕锁定状态，人不在电脑前 0 请求。
+  - **亮屏低频 + 随机抖动**：默认 **30 分钟**（可选 15/30/60 分钟）并叠加 **±15% 随机抖动**，避开机械整点轮询；亦可在页面内随时切换为 **仅事件与手动（零定时）** 模式。
+  - **重置点补刷 + 可选 `Stop` Hook 联动**：窗口重置点到期后自动补刷一次；支持一键在 `~/.gemini/config/hooks.json` 安全追加/移除 `clashx-agent-quota` 轻量触发标记（保留 `botmux` 等现有 Hook，仅 `touch` 零阻塞，默认 8 分钟防抖）。
+  - **硬保护**：单飞锁（同时最多 1 个 `agy` 进程）、手动刷新 60 秒防抖、异常自动 15 / 30 / 60 分钟指数退避。
+
+### 6. macOS 原生桌面小组件（WidgetKit：`ClashXWidgets`）
 - **代理状态与流量小组件**（小 / 中尺寸）：展示代理运行状态、当前节点、今日/本次会话/本月代理流量、实时代理速率及今日 Top 3 代理应用排行。
 - **VPS 流量与状态小组件**（小 / 中尺寸）：展示搬瓦工月流量配额进度、剩余流量、重置倒计时、实例负载、RAM 用量、限速/空路由告警，以及相对形式的 **上次刷新** 时间（如 `刚刚`、`5 分钟前`、`2 小时前`；通过预计算时间轴平滑跳动，零额外 API 请求）。
-- **脱敏桥接与免付费签名兼容**：主 App 仅向小组件容器写入脱敏展示快照（绝不写入 KiwiVM API Key、VEID 或节点密码），在本地 ad-hoc 签名（`-`）下即可直接构建运行，无需付费 Apple Developer 账号。
+- **AI 额度监控小组件**（小 / 中尺寸）：独立展示 Antigravity Gemini 与 Claude & GPT 的 5 小时与周剩余额度进度条、动态重置倒计时及相对形式的 **上次刷新** 时间。
+- **脱敏桥接与免付费签名兼容**：主 App 仅向小组件容器写入脱敏展示快照（绝不写入 KiwiVM API Key、VEID、OAuth 凭据或节点密码），在本地 ad-hoc 签名（`-`）下即可直接构建运行，无需付费 Apple Developer 账号。
 
 ---
 
@@ -75,7 +84,7 @@
 
 - 默认配置目录：`~/.config/clash.meta/`
 - 自动合并生成的个人节点配置：`~/.config/clash.meta/PersonalNodes.yaml`
-- 个人增强数据目录：`~/.config/clash.meta/personal/`（包含流量统计 `traffic_stats.json` 与 `0600` 权限的 VPS 凭据 `vps_accounts.json`）
+- 个人增强数据目录：`~/.config/clash.meta/personal/`（包含流量统计 `traffic_stats.json`、`0600` 权限的 VPS 凭据 `vps_accounts.json` 以及 AI 额度设置与缓存 `agent_quota_*.json`）
 - 桌面小组件脱敏快照：`~/Library/Containers/com.metacubex.ClashX.meta.Widgets/Data/Library/Application Support/ClashXMetaWidgets/widget_snapshot.json`
 
 ---

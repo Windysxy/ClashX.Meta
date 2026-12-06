@@ -86,15 +86,60 @@ struct WidgetVpsSnapshot: Codable, Equatable, Sendable {
     )
 }
 
+struct WidgetAgentQuotaGroup: Codable, Identifiable, Equatable, Sendable {
+    var id: String { name }
+    var name: String
+    var shortName: String
+    var fiveHourPercent: Double?
+    var fiveHourResetAt: Date?
+    var weeklyPercent: Double?
+    var weeklyResetAt: Date?
+}
+
+struct WidgetAgentQuotaSnapshot: Codable, Equatable, Sendable {
+    var providerName: String
+    var groups: [WidgetAgentQuotaGroup]
+    var fetchedAt: Date
+    var hasError: Bool
+    var statusNote: String
+
+    static let placeholder = WidgetAgentQuotaSnapshot(
+        providerName: "Antigravity",
+        groups: [
+            WidgetAgentQuotaGroup(
+                name: "Gemini Models",
+                shortName: "Gemini",
+                fiveHourPercent: 99.8,
+                fiveHourResetAt: Date().addingTimeInterval(4 * 3600 + 55 * 60),
+                weeklyPercent: 95.5,
+                weeklyResetAt: Date().addingTimeInterval(6 * 86400 + 16 * 3600)
+            ),
+            WidgetAgentQuotaGroup(
+                name: "Claude and GPT models",
+                shortName: "Claude & GPT",
+                fiveHourPercent: 100.0,
+                fiveHourResetAt: nil,
+                weeklyPercent: 100.0,
+                weeklyResetAt: nil
+            ),
+        ],
+        fetchedAt: Date(),
+        hasError: false,
+        statusNote: ""
+    )
+}
+
 struct WidgetSnapshotEnvelope: Codable, Equatable, Sendable {
     var updatedAt: Date
     var proxy: WidgetProxySnapshot
     var vps: WidgetVpsSnapshot?
+    var agentQuota: WidgetAgentQuotaSnapshot? = nil
 
     static let placeholder = WidgetSnapshotEnvelope(
         updatedAt: Date(),
         proxy: .placeholder,
-        vps: .placeholder
+        vps: .placeholder,
+        agentQuota: .placeholder
     )
 }
 

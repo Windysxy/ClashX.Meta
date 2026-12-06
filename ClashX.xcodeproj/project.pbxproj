@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200060000000000000301 /* AgentQuotaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200060000000000000201 /* AgentQuotaModels.swift */; };
+		A1B200060000000000000302 /* AntigravityCliRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200060000000000000202 /* AntigravityCliRunner.swift */; };
+		A1B200060000000000000303 /* AgentQuotaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200060000000000000203 /* AgentQuotaStore.swift */; };
+		A1B200060000000000000304 /* AgentQuotaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200060000000000000204 /* AgentQuotaView.swift */; };
 		A1B200050000000000000301 /* StatusMenuOrganizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200050000000000000201 /* StatusMenuOrganizer.swift */; };
 		A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200040000000000000201 /* ProxyControlStatusCard.swift */; };
 		A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
@@ -287,6 +291,10 @@
 		A1B200050000000000000201 /* StatusMenuOrganizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenuOrganizer.swift; sourceTree = "<group>"; };
 		A1B200040000000000000201 /* ProxyControlStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyControlStatusCard.swift; sourceTree = "<group>"; };
 		A1B200030000000000000201 /* WidgetSharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedSnapshot.swift; sourceTree = "<group>"; };
+		A1B200060000000000000201 /* AgentQuotaModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentQuotaModels.swift; sourceTree = "<group>"; };
+		A1B200060000000000000202 /* AntigravityCliRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityCliRunner.swift; sourceTree = "<group>"; };
+		A1B200060000000000000203 /* AgentQuotaStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentQuotaStore.swift; sourceTree = "<group>"; };
+		A1B200060000000000000204 /* AgentQuotaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentQuotaView.swift; sourceTree = "<group>"; };
 		A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotPublisher.swift; sourceTree = "<group>"; };
 		A1B200030000000000000203 /* ClashXWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClashXWidgetsBundle.swift; sourceTree = "<group>"; };
 		A1B200030000000000000204 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -606,12 +614,31 @@
 			path = VPS;
 			sourceTree = "<group>";
 		};
+		A1B200060000000000000101 /* AgentQuota */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200060000000000000201 /* AgentQuotaModels.swift */,
+				A1B200060000000000000202 /* AntigravityCliRunner.swift */,
+				A1B200060000000000000203 /* AgentQuotaStore.swift */,
+			);
+			path = AgentQuota;
+			sourceTree = "<group>";
+		};
+		A1B200060000000000000102 /* AgentQuota */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200060000000000000204 /* AgentQuotaView.swift */,
+			);
+			path = AgentQuota;
+			sourceTree = "<group>";
+		};
 		A1B200010000000000000101 /* Personal */ = {
 			isa = PBXGroup;
 			children = (
 				A1B200010000000000000102 /* Nodes */,
 				A1B200010000000000000104 /* Traffic */,
 				A1B200010000000000000105 /* VPS */,
+				A1B200060000000000000101 /* AgentQuota */,
 				A1B200030000000000000101 /* Widgets */,
 				A1B200050000000000000101 /* Menu */,
 			);
@@ -759,6 +786,7 @@
 				A1B200010000000000000103 /* Nodes */,
 				A1B200010000000000000106 /* Traffic */,
 				A1B200010000000000000107 /* VPS */,
+				A1B200060000000000000102 /* AgentQuota */,
 				01BCDADF2C9ECD010028FA94 /* Proxies */,
 				01BCDADA2C9ECD010028FA94 /* Providers */,
 				01BCDAE22C9ECD010028FA94 /* Rules */,
@@ -1290,6 +1318,10 @@
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
 				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
 				A1B200050000000000000301 /* StatusMenuOrganizer.swift in Sources */,
+				A1B200060000000000000301 /* AgentQuotaModels.swift in Sources */,
+				A1B200060000000000000302 /* AntigravityCliRunner.swift in Sources */,
+				A1B200060000000000000303 /* AgentQuotaStore.swift in Sources */,
+				A1B200060000000000000304 /* AgentQuotaView.swift in Sources */,
 				A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */,
 				A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */,
 				A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */,

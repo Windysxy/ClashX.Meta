@@ -96,6 +96,8 @@ private struct DashboardSelectedPageView: View {
 				TrafficStatsView()
 			case .vps:
 				VpsStatusView()
+			case .quota:
+				AgentQuotaView()
 			case .proxies:
 				switch proxyContentSegment {
 				case .proxyList:

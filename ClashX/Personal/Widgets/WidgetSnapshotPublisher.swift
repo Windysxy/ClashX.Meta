@@ -51,6 +51,7 @@ final class WidgetSnapshotPublisher {
         let traffic = TrafficStatsManager.shared
         let nodes = NodeStore.shared
         let vps = VpsMonitorStore.shared
+        let quota = AgentQuotaStore.shared
 
         let coreRunning = ConfigManager.shared.kernelState.isOperational
         let proxyActive = ProxyManager.shared.isIconActive
@@ -119,10 +120,38 @@ final class WidgetSnapshotPublisher {
             )
         }
 
+        var agentQuotaSnap: WidgetAgentQuotaSnapshot?
+        if let rawQuota = quota.currentSnapshot {
+            let mappedGroups = rawQuota.groups.map { g in
+                WidgetAgentQuotaGroup(
+                    name: g.name,
+                    shortName: g.shortName,
+                    fiveHourPercent: g.fiveHourBucket?.remainingPercent,
+                    fiveHourResetAt: g.fiveHourBucket?.resetTime,
+                    weeklyPercent: g.weeklyBucket?.remainingPercent,
+                    weeklyResetAt: g.weeklyBucket?.resetTime
+                )
+            }
+            let hasError = (quota.errorMessage != nil && !(quota.errorMessage?.isEmpty ?? true))
+            let note: String = {
+                if let until = quota.backoffUntil, until > Date() { return "退避冷却中" }
+                if !quota.settings.enabled { return "监测已关闭" }
+                return ""
+            }()
+            agentQuotaSnap = WidgetAgentQuotaSnapshot(
+                providerName: rawQuota.provider.displayName,
+                groups: mappedGroups,
+                fetchedAt: rawQuota.fetchedAt,
+                hasError: hasError,
+                statusNote: note
+            )
+        }
+
         return WidgetSnapshotEnvelope(
             updatedAt: Date(),
             proxy: proxySnap,
-            vps: vpsSnap
+            vps: vpsSnap,
+            agentQuota: agentQuotaSnap
         )
     }
 }

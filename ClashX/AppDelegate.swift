@@ -116,6 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         ICloudManager.shared.setup()
         TrafficStatsManager.shared.startObserving()
         VpsMonitorStore.shared.startPeriodicRefresh()
+        AgentQuotaStore.shared.startSmartMonitoring()
         WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
 
         if WebPortalManager.hasWebProtal {

@@ -33,6 +33,9 @@ struct SidebarView: View {
 				
 				SidebarLabel(item: .vps)
 					.tag(SidebarItem.vps)
+
+				SidebarLabel(item: .quota)
+					.tag(SidebarItem.quota)
 				
 				SidebarLabel(item: .proxies)
 					.tag(SidebarItem.proxies)
