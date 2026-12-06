@@ -2,14 +2,18 @@
 //  AntigravityCliRunner.swift
 //  ClashX Meta (Personal Enhanced)
 //
-//  Invokes the official local `agy usage --json` binary safely without touching
-//  any OAuth tokens, cookies, or undocumented internal APIs.
+//  Multi-channel ingestion runner for Agent Quota accounts:
+//  - `.antigravity`: invokes the official local `agy usage --json` binary
+//  - `.customCommand`: invokes a user-configured local script/CLI outputting Universal JSON v1
+//  - `.jsonFile`: passively reads a local Universal JSON v1 file (zero network/subprocess overhead)
 //
 
 import Foundation
 
 enum AntigravityCliError: LocalizedError, Equatable {
     case binaryNotFound([String])
+    case fileNotFound(String)
+    case emptyCommand
     case timedOut(Int)
     case nonZeroExit(Int32, String)
     case rateLimited(String)
@@ -25,14 +29,18 @@ enum AntigravityCliError: LocalizedError, Equatable {
         switch self {
         case .binaryNotFound:
             return "未找到官方 agy CLI（请确认已安装至 ~/.local/bin/agy 或手动指定路径）"
+        case .fileNotFound(let path):
+            return "未找到本地 JSON 文件：\(path)"
+        case .emptyCommand:
+            return "请先填写可执行脚本或命令"
         case .timedOut(let sec):
-            return "agy usage 执行超时（>\(sec) 秒）"
+            return "额度采集命令执行超时（>\(sec) 秒）"
         case .nonZeroExit(let code, let detail):
-            return detail.isEmpty ? "agy usage 退出码 \(code)" : "agy usage 失败（\(code)）：\(detail)"
+            return detail.isEmpty ? "命令退出码 \(code)" : "命令执行失败（\(code)）：\(detail)"
         case .rateLimited(let detail):
             return detail.isEmpty ? "触发限流，已自动进入冷却退避" : "触发限流：\(detail)"
         case .authRequired(let detail):
-            return detail.isEmpty ? "Antigravity CLI 尚未登录，请先在终端运行 agy 登录" : "鉴权异常：\(detail)"
+            return detail.isEmpty ? "CLI 尚未登录，请先在终端完成登录" : "鉴权异常：\(detail)"
         case .parseFailed(let detail):
             return detail
         }
@@ -67,14 +75,98 @@ enum AntigravityCliRunner {
         return nil
     }
 
-    static func fetchUsage(customBinaryPath: String = "", timeoutSeconds: Int = 20) async throws -> AgentQuotaSnapshot {
+    static func fetch(account: AgentQuotaAccount, timeoutSeconds: Int = 20) async throws -> AgentQuotaSnapshot {
+        switch account.providerKind {
+        case .antigravity:
+            return try await fetchAntigravity(
+                accountId: account.id,
+                providerName: account.name,
+                customBinaryPath: account.sourcePathOrCommand,
+                timeoutSeconds: timeoutSeconds
+            )
+        case .customCommand:
+            return try await fetchCustomCommand(account: account, timeoutSeconds: timeoutSeconds)
+        case .jsonFile:
+            return try fetchJsonFile(account: account)
+        }
+    }
+
+    static func fetchAntigravity(
+        accountId: String = "antigravity-default",
+        providerName: String = "Antigravity",
+        customBinaryPath: String = "",
+        timeoutSeconds: Int = 20
+    ) async throws -> AgentQuotaSnapshot {
         let candidates = candidatePaths(customPath: customBinaryPath)
         guard let binaryPath = resolveBinaryPath(customPath: customBinaryPath) else {
             throw AntigravityCliError.binaryNotFound(candidates)
         }
 
-        let result = try await runProcess(binaryPath: binaryPath, arguments: ["usage", "--json"], timeoutSeconds: timeoutSeconds)
+        let result = try await runProcess(
+            executablePath: binaryPath,
+            arguments: ["usage", "--json"],
+            timeoutSeconds: timeoutSeconds
+        )
 
+        return try decodeCommandResult(
+            result,
+            accountId: accountId,
+            providerName: providerName,
+            providerKind: .antigravity
+        )
+    }
+
+    static func fetchCustomCommand(account: AgentQuotaAccount, timeoutSeconds: Int = 20) async throws -> AgentQuotaSnapshot {
+        let cmd = account.sourcePathOrCommand.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cmd.isEmpty else {
+            throw AntigravityCliError.emptyCommand
+        }
+
+        let result = try await runProcess(
+            executablePath: "/bin/zsh",
+            arguments: ["-c", cmd],
+            timeoutSeconds: timeoutSeconds
+        )
+
+        return try decodeCommandResult(
+            result,
+            accountId: account.id,
+            providerName: account.name,
+            providerKind: .customCommand
+        )
+    }
+
+    static func fetchJsonFile(account: AgentQuotaAccount) throws -> AgentQuotaSnapshot {
+        let rawPath = account.sourcePathOrCommand.trimmingCharacters(in: .whitespacesAndNewlines)
+        let expanded = (rawPath as NSString).expandingTildeInPath
+        guard !expanded.isEmpty, FileManager.default.fileExists(atPath: expanded) else {
+            throw AntigravityCliError.fileNotFound(rawPath.isEmpty ? "(未填写路径)" : rawPath)
+        }
+        let data = try Data(contentsOf: URL(fileURLWithPath: expanded))
+        do {
+            return try AntigravityUsageParser.parse(
+                data: data,
+                accountId: account.id,
+                providerName: account.name,
+                providerKind: .jsonFile
+            )
+        } catch {
+            throw AntigravityCliError.parseFailed(error.localizedDescription)
+        }
+    }
+
+    private struct ProcessResult: Sendable {
+        let exitCode: Int32
+        let stdout: String
+        let stderr: String
+    }
+
+    private static func decodeCommandResult(
+        _ result: ProcessResult,
+        accountId: String,
+        providerName: String,
+        providerKind: AgentQuotaProviderKind
+    ) throws -> AgentQuotaSnapshot {
         if result.exitCode != 0 {
             let combined = (result.stderr.isEmpty ? result.stdout : result.stderr)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -89,27 +181,26 @@ enum AntigravityCliRunner {
         }
 
         guard let outData = result.stdout.data(using: .utf8) else {
-            throw AntigravityCliError.parseFailed("agy usage 输出为空")
+            throw AntigravityCliError.parseFailed("命令输出为空")
         }
 
         do {
-            return try AntigravityUsageParser.parse(data: outData)
+            return try AntigravityUsageParser.parse(
+                data: outData,
+                accountId: accountId,
+                providerName: providerName,
+                providerKind: providerKind
+            )
         } catch {
             throw AntigravityCliError.parseFailed(error.localizedDescription)
         }
     }
 
-    private struct ProcessResult: Sendable {
-        let exitCode: Int32
-        let stdout: String
-        let stderr: String
-    }
-
-    private static func runProcess(binaryPath: String, arguments: [String], timeoutSeconds: Int) async throws -> ProcessResult {
+    private static func runProcess(executablePath: String, arguments: [String], timeoutSeconds: Int) async throws -> ProcessResult {
         try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .utility).async {
                 let proc = Process()
-                proc.executableURL = URL(fileURLWithPath: binaryPath)
+                proc.executableURL = URL(fileURLWithPath: executablePath)
                 proc.arguments = arguments
 
                 // Ensure standard user PATHs are present even when launched from Finder/LaunchServices

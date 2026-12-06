@@ -482,10 +482,10 @@ private struct AgentQuotaWidgetView: View {
                         .font(.system(size: 10, weight: .semibold))
                         .lineLimit(1)
                     if let pct5h = group.fiveHourPercent {
-                        compactQuotaBar(label: "5h", percent: pct5h)
+                        compactQuotaBar(label: group.effectivePrimaryLabel, percent: pct5h)
                     }
                     if let pctW = group.weeklyPercent {
-                        compactQuotaBar(label: "周", percent: pctW)
+                        compactQuotaBar(label: group.effectiveSecondaryLabel, percent: pctW)
                     }
                 }
             }
@@ -575,7 +575,7 @@ private struct AgentQuotaWidgetView: View {
 
             if let pct5h = group.fiveHourPercent {
                 mediumBucketRow(
-                    title: "5h",
+                    title: group.effectivePrimaryLabel,
                     percent: pct5h,
                     resetText: WidgetTimeFormat.resetCountdown(to: group.fiveHourResetAt, percent: pct5h, now: entry.date)
                 )
@@ -583,7 +583,7 @@ private struct AgentQuotaWidgetView: View {
 
             if let pctW = group.weeklyPercent {
                 mediumBucketRow(
-                    title: "周",
+                    title: group.effectiveSecondaryLabel,
                     percent: pctW,
                     resetText: WidgetTimeFormat.resetCountdown(to: group.weeklyResetAt, percent: pctW, now: entry.date)
                 )
@@ -623,10 +623,10 @@ private struct AgentQuotaWidgetView: View {
         var best: (label: String, date: Date)?
         for g in quota.groups {
             if let d = g.fiveHourResetAt, d > entry.date {
-                if best == nil || d < best!.date { best = ("\(g.shortName) 5h", d) }
+                if best == nil || d < best!.date { best = ("\(g.shortName) \(g.effectivePrimaryLabel)", d) }
             }
             if let d = g.weeklyResetAt, d > entry.date {
-                if best == nil || d < best!.date { best = ("\(g.shortName) 周", d) }
+                if best == nil || d < best!.date { best = ("\(g.shortName) \(g.effectiveSecondaryLabel)", d) }
             }
         }
         guard let best else { return "所有窗口满额" }

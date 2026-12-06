@@ -121,25 +121,58 @@ final class WidgetSnapshotPublisher {
         }
 
         var agentQuotaSnap: WidgetAgentQuotaSnapshot?
-        if let rawQuota = quota.currentSnapshot {
-            let mappedGroups = rawQuota.groups.map { g in
-                WidgetAgentQuotaGroup(
-                    name: g.name,
-                    shortName: g.shortName,
-                    fiveHourPercent: g.fiveHourBucket?.remainingPercent,
-                    fiveHourResetAt: g.fiveHourBucket?.resetTime,
-                    weeklyPercent: g.weeklyBucket?.remainingPercent,
-                    weeklyResetAt: g.weeklyBucket?.resetTime
+        let activeSnaps: [(AgentQuotaAccount, AgentQuotaSnapshot)] = quota.enabledAccounts.compactMap { acc in
+            guard let snap = quota.snapshots[acc.id] else { return nil }
+            return (acc, snap)
+        }
+
+        if quota.settings.widgetDisplayMode == .multiAgentOverview && activeSnaps.count >= 2 {
+            let mappedGroups = activeSnaps.prefix(4).map { acc, snap in
+                let primary = snap.primarySummaryBucket
+                let secondary = snap.secondarySummaryBucket
+                return WidgetAgentQuotaGroup(
+                    name: acc.name,
+                    shortName: acc.name,
+                    primaryLabel: shortWindowBadge(primary),
+                    fiveHourPercent: primary?.remainingPercent,
+                    fiveHourResetAt: primary?.resetTime,
+                    secondaryLabel: shortWindowBadge(secondary),
+                    weeklyPercent: secondary?.remainingPercent,
+                    weeklyResetAt: secondary?.resetTime
                 )
             }
-            let hasError = (quota.errorMessage != nil && !(quota.errorMessage?.isEmpty ?? true))
+            let latestFetch = activeSnaps.map(\.1.fetchedAt).max() ?? Date()
+            let hasAnyError = activeSnaps.contains { acc, _ in quota.accountErrors[acc.id] != nil }
+            agentQuotaSnap = WidgetAgentQuotaSnapshot(
+                providerName: "AI 额度总览",
+                groups: mappedGroups,
+                fetchedAt: latestFetch,
+                hasError: hasAnyError,
+                statusNote: quota.settings.enabled ? "" : "监测已关闭"
+            )
+        } else if let account = quota.selectedAccount, let rawQuota = quota.snapshots[account.id] {
+            let mappedGroups = rawQuota.groups.map { g in
+                let primary = g.primaryBucket
+                let secondary = g.secondaryBucket
+                return WidgetAgentQuotaGroup(
+                    name: g.name,
+                    shortName: g.shortName,
+                    primaryLabel: shortWindowBadge(primary),
+                    fiveHourPercent: primary?.remainingPercent,
+                    fiveHourResetAt: primary?.resetTime,
+                    secondaryLabel: shortWindowBadge(secondary),
+                    weeklyPercent: secondary?.remainingPercent,
+                    weeklyResetAt: secondary?.resetTime
+                )
+            }
+            let hasError = quota.accountErrors[account.id] != nil
             let note: String = {
-                if let until = quota.backoffUntil, until > Date() { return "退避冷却中" }
-                if !quota.settings.enabled { return "监测已关闭" }
+                if let until = quota.backoffUntil[account.id], until > Date() { return "退避冷却中" }
+                if !quota.settings.enabled || !account.enabled { return "监测已关闭" }
                 return ""
             }()
             agentQuotaSnap = WidgetAgentQuotaSnapshot(
-                providerName: rawQuota.provider.displayName,
+                providerName: account.name,
                 groups: mappedGroups,
                 fetchedAt: rawQuota.fetchedAt,
                 hasError: hasError,
@@ -153,5 +186,15 @@ final class WidgetSnapshotPublisher {
             vps: vpsSnap,
             agentQuota: agentQuotaSnap
         )
+    }
+
+    private func shortWindowBadge(_ bucket: AgentQuotaBucket?) -> String? {
+        guard let bucket else { return nil }
+        if bucket.isFiveHourWindow { return "5h" }
+        if bucket.isWeeklyWindow { return "周" }
+        let lower = bucket.window.lowercased()
+        if lower == "daily" || lower == "24h" { return "日" }
+        if lower == "monthly" || lower == "30d" { return "月" }
+        return bucket.window.isEmpty ? nil : String(bucket.window.prefix(4))
     }
 }

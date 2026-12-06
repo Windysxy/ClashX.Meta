@@ -44,4 +44,10 @@ xcodebuild build \
   CODE_SIGN_STYLE=Manual \
   OTHER_CODE_SIGN_FLAGS=""
 
+# Unregister the build-derived widget extension so it never shadows /Applications/ClashX Meta.app in WidgetKit.
+APPEX_PATH="$ROOT_DIR/.build-derived/Build/Products/$CONFIG/ClashX Meta.app/Contents/PlugIns/ClashXWidgets.appex"
+if [ -d "$APPEX_PATH" ]; then
+  pluginkit -r "$APPEX_PATH" >/dev/null 2>&1 || true
+fi
+
 echo "Built: $ROOT_DIR/.build-derived/Build/Products/$CONFIG/ClashX Meta.app"

@@ -90,10 +90,15 @@ struct WidgetAgentQuotaGroup: Codable, Identifiable, Equatable, Sendable {
     var id: String { name }
     var name: String
     var shortName: String
+    var primaryLabel: String?
     var fiveHourPercent: Double?
     var fiveHourResetAt: Date?
+    var secondaryLabel: String?
     var weeklyPercent: Double?
     var weeklyResetAt: Date?
+
+    var effectivePrimaryLabel: String { primaryLabel ?? "5h" }
+    var effectiveSecondaryLabel: String { secondaryLabel ?? "周" }
 }
 
 struct WidgetAgentQuotaSnapshot: Codable, Equatable, Sendable {

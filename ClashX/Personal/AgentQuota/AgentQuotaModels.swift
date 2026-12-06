@@ -2,29 +2,84 @@
 //  AgentQuotaModels.swift
 //  ClashX Meta (Personal Enhanced)
 //
-//  Data models & official `agy usage --json` parser for Agent Quota monitoring.
-//  Abstracted by provider kind so additional Agent platforms can be added cleanly.
+//  Extensible multi-agent quota models & parsers supporting:
+//  1) Official `agy usage --json` (Antigravity CLI)
+//  2) Universal Agent Quota JSON v1 via custom CLI/script (`custom_command`)
+//  3) Passive local JSON file ingestion (`json_file`) — zero network/subprocess overhead
 //
 
 import Foundation
 
 enum AgentQuotaProviderKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case antigravity = "antigravity"
+    case customCommand = "custom_command"
+    case jsonFile = "json_file"
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
         case .antigravity:
-            return "Antigravity"
+            return "Antigravity CLI"
+        case .customCommand:
+            return "自定义脚本 / CLI"
+        case .jsonFile:
+            return "本地 JSON 文件"
         }
     }
 
-    var subtitle: String {
+    var shortBadge: String {
         switch self {
         case .antigravity:
-            return "官方 agy usage --json"
+            return "官方 CLI"
+        case .customCommand:
+            return "脚本接入"
+        case .jsonFile:
+            return "文件接入"
         }
+    }
+
+    var iconName: String {
+        switch self {
+        case .antigravity:
+            return "sparkles"
+        case .customCommand:
+            return "terminal"
+        case .jsonFile:
+            return "doc.text"
+        }
+    }
+
+    var channelHint: String {
+        switch self {
+        case .antigravity:
+            return "调用本机官方 agy usage --json（绝不接触 OAuth 凭据）"
+        case .customCommand:
+            return "执行自定义本地脚本/CLI，读取其标准输出的通用 JSON v1"
+        case .jsonFile:
+            return "被动读取外部工具/Hook 写入的本地通用 JSON v1 文件（零主动请求）"
+        }
+    }
+}
+
+struct AgentQuotaAccount: Codable, Identifiable, Equatable, Sendable {
+    var id: String
+    var name: String
+    var providerKind: AgentQuotaProviderKind
+    var enabled: Bool
+    /// For `.antigravity`: optional custom `agy` binary path (empty = auto-discover).
+    /// For `.customCommand`: shell command or executable script path outputting universal JSON v1.
+    /// For `.jsonFile`: path to local JSON file (supports `~`).
+    var sourcePathOrCommand: String
+
+    static func defaultAntigravity() -> AgentQuotaAccount {
+        AgentQuotaAccount(
+            id: "antigravity-default",
+            name: "Antigravity",
+            providerKind: .antigravity,
+            enabled: true,
+            sourcePathOrCommand: ""
+        )
     }
 }
 
@@ -44,15 +99,62 @@ enum AgentQuotaRefreshMode: String, Codable, CaseIterable, Identifiable, Sendabl
     }
 }
 
+enum AgentWidgetDisplayMode: String, Codable, CaseIterable, Identifiable, Sendable {
+    case selectedAgentDetail = "selected_detail"
+    case multiAgentOverview = "multi_overview"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .selectedAgentDetail:
+            return "单 Agent 详情（当前选中）"
+        case .multiAgentOverview:
+            return "多 Agent 汇总总览"
+        }
+    }
+}
+
 struct AgentQuotaSettings: Codable, Equatable, Sendable {
     var enabled: Bool = true
     var refreshMode: AgentQuotaRefreshMode = .smartHybrid
     var intervalMinutes: Int = 30
     var hookDebounceMinutes: Int = 8
+    var widgetDisplayMode: AgentWidgetDisplayMode = .selectedAgentDetail
     var customBinaryPath: String = ""
 
     static let allowedIntervals: [Int] = [15, 30, 60]
     static let defaultSettings = AgentQuotaSettings()
+
+    enum CodingKeys: String, CodingKey {
+        case enabled, refreshMode, intervalMinutes, hookDebounceMinutes, widgetDisplayMode, customBinaryPath
+    }
+
+    init(
+        enabled: Bool = true,
+        refreshMode: AgentQuotaRefreshMode = .smartHybrid,
+        intervalMinutes: Int = 30,
+        hookDebounceMinutes: Int = 8,
+        widgetDisplayMode: AgentWidgetDisplayMode = .selectedAgentDetail,
+        customBinaryPath: String = ""
+    ) {
+        self.enabled = enabled
+        self.refreshMode = refreshMode
+        self.intervalMinutes = intervalMinutes
+        self.hookDebounceMinutes = hookDebounceMinutes
+        self.widgetDisplayMode = widgetDisplayMode
+        self.customBinaryPath = customBinaryPath
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
+        refreshMode = try c.decodeIfPresent(AgentQuotaRefreshMode.self, forKey: .refreshMode) ?? .smartHybrid
+        intervalMinutes = try c.decodeIfPresent(Int.self, forKey: .intervalMinutes) ?? 30
+        hookDebounceMinutes = try c.decodeIfPresent(Int.self, forKey: .hookDebounceMinutes) ?? 8
+        widgetDisplayMode = try c.decodeIfPresent(AgentWidgetDisplayMode.self, forKey: .widgetDisplayMode) ?? .selectedAgentDetail
+        customBinaryPath = try c.decodeIfPresent(String.self, forKey: .customBinaryPath) ?? ""
+    }
 }
 
 struct AgentQuotaBucket: Codable, Identifiable, Equatable, Sendable {
@@ -82,8 +184,11 @@ struct AgentQuotaBucket: Codable, Identifiable, Equatable, Sendable {
     }
 
     var shortWindowTitle: String {
+        let lower = window.lowercased()
         if isFiveHourWindow { return "5 小时" }
         if isWeeklyWindow { return "周额度" }
+        if lower == "daily" || lower == "24h" { return "日额度" }
+        if lower == "monthly" || lower == "30d" { return "月额度" }
         return window.isEmpty ? name : window
     }
 
@@ -123,6 +228,7 @@ struct AgentQuotaGroup: Codable, Identifiable, Equatable, Sendable {
         if lower.contains("gemini") { return "Gemini" }
         if lower.contains("claude") && lower.contains("gpt") { return "Claude & GPT" }
         if lower.contains("claude") { return "Claude" }
+        if lower.contains("codex") { return "Codex" }
         return name
     }
 
@@ -134,12 +240,23 @@ struct AgentQuotaGroup: Codable, Identifiable, Equatable, Sendable {
         buckets.first(where: { $0.isWeeklyWindow })
     }
 
+    var primaryBucket: AgentQuotaBucket? {
+        fiveHourBucket ?? buckets.first
+    }
+
+    var secondaryBucket: AgentQuotaBucket? {
+        if let w = weeklyBucket, w.id != primaryBucket?.id { return w }
+        return buckets.first(where: { $0.id != primaryBucket?.id })
+    }
+
     var lowestRemainingPercent: Double {
         buckets.map(\.remainingPercent).min() ?? 100.0
     }
 }
 
 struct AgentQuotaSnapshot: Codable, Equatable, Sendable {
+    var accountId: String
+    var providerName: String
     var provider: AgentQuotaProviderKind
     var descriptionText: String?
     var groups: [AgentQuotaGroup]
@@ -149,36 +266,61 @@ struct AgentQuotaSnapshot: Codable, Equatable, Sendable {
         Date(timeIntervalSince1970: TimeInterval(fetchedAtMs) / 1000.0)
     }
 
-    var nextResetDate: Date? {
-        groups
-            .flatMap(\.buckets)
-            .compactMap(\.resetTime)
-            .sorted()
-            .first
+    var lowestRemainingPercent: Double {
+        groups.map(\.lowestRemainingPercent).min() ?? 100.0
     }
 
-    func soonestFutureReset(now: Date = Date()) -> (group: String, bucket: AgentQuotaBucket)? {
-        var best: (group: String, bucket: AgentQuotaBucket, reset: Date)?
-        for g in groups {
-            for b in g.buckets {
-                guard let rt = b.resetTime, rt > now else { continue }
-                if let cur = best {
-                    if rt < cur.reset { best = (g.shortName, b, rt) }
-                } else {
-                    best = (g.shortName, b, rt)
-                }
-            }
-        }
-        return best.map { ($0.group, $0.bucket) }
+    var primarySummaryBucket: AgentQuotaBucket? {
+        groups.compactMap(\.fiveHourBucket).min(by: { $0.remainingPercent < $1.remainingPercent })
+            ?? groups.compactMap(\.primaryBucket).min(by: { $0.remainingPercent < $1.remainingPercent })
+    }
+
+    var secondarySummaryBucket: AgentQuotaBucket? {
+        groups.compactMap(\.weeklyBucket).min(by: { $0.remainingPercent < $1.remainingPercent })
+            ?? groups.compactMap(\.secondaryBucket).min(by: { $0.remainingPercent < $1.remainingPercent })
     }
 }
 
-// MARK: - Official `agy usage --json` Parser
+// MARK: - Universal + Antigravity JSON Parser
 
 enum AntigravityUsageParser {
+    static let universalSchemaExampleJSON = """
+    {
+      "schema_version": 1,
+      "provider_name": "Claude Code",
+      "description": "可选说明文字",
+      "groups": [
+        {
+          "name": "Claude Pro",
+          "description": "Opus / Sonnet",
+          "buckets": [
+            {
+              "id": "5h",
+              "name": "5 小时窗口",
+              "window": "5h",
+              "remaining_fraction": 0.84,
+              "reset_time": "2026-12-07T06:00:00Z"
+            },
+            {
+              "id": "weekly",
+              "name": "周额度",
+              "window": "weekly",
+              "remaining_fraction": 0.92,
+              "reset_time": "2026-12-13T00:00:00Z"
+            }
+          ]
+        }
+      ]
+    }
+    """
+
     private struct RawRoot: Decodable {
+        let schema_version: Int?
+        let provider_name: String?
         let status: String?
         let error: String?
+        let description: String?
+        let groups: [RawGroup]?
         let command: RawCommand?
     }
 
@@ -204,6 +346,7 @@ enum AntigravityUsageParser {
         let description: String?
         let window: String?
         let remaining_fraction: Double?
+        let remaining_percent: Double?
         let reset_time: String?
     }
 
@@ -215,17 +358,23 @@ enum AntigravityUsageParser {
         var errorDescription: String? {
             switch self {
             case .invalidJson:
-                return "agy usage 输出格式无法解析为 JSON"
+                return "输出内容无法解析为合法 JSON"
             case .nonSuccessStatus(let msg):
-                return "agy usage 返回异常状态：\(msg)"
+                return "额度查询返回异常状态：\(msg)"
             case .emptyGroups:
-                return "agy usage 未返回任何模型额度分组"
+                return "JSON 中未包含任何有效的额度分组（groups）"
             }
         }
     }
 
-    static func parse(data: Data, now: Date = Date()) throws -> AgentQuotaSnapshot {
-        // Trim any accidental leading/trailing non-JSON lines if CLI emitted notices
+    /// Parses either official `agy usage --json` output OR the Universal Agent Quota JSON v1 schema.
+    static func parse(
+        data: Data,
+        accountId: String = "antigravity-default",
+        providerName: String = "Antigravity",
+        providerKind: AgentQuotaProviderKind = .antigravity,
+        now: Date = Date()
+    ) throws -> AgentQuotaSnapshot {
         let trimmedData = extractJsonObjectData(from: data) ?? data
         guard let root = try? JSONDecoder().decode(RawRoot.self, from: trimmedData) else {
             throw ParseError.invalidJson
@@ -233,7 +382,10 @@ enum AntigravityUsageParser {
         if let status = root.status, status.uppercased() != "SUCCESS" {
             throw ParseError.nonSuccessStatus(root.error ?? status)
         }
-        guard let rawGroups = root.command?.data?.groups, !rawGroups.isEmpty else {
+
+        // Accept either official `command.data.groups` OR top-level `groups` (Universal JSON v1)
+        let rawGroups = root.command?.data?.groups ?? root.groups
+        guard let rawGroups, !rawGroups.isEmpty else {
             throw ParseError.emptyGroups
         }
 
@@ -241,7 +393,11 @@ enum AntigravityUsageParser {
             guard let name = g.name, !name.isEmpty else { return nil }
             let buckets: [AgentQuotaBucket] = (g.buckets ?? []).compactMap { b in
                 let id = b.id ?? "\(name)-\(b.window ?? b.name ?? UUID().uuidString)"
-                let fraction = b.remaining_fraction ?? 1.0
+                let fraction: Double = {
+                    if let f = b.remaining_fraction { return f }
+                    if let p = b.remaining_percent { return p / 100.0 }
+                    return 1.0
+                }()
                 let reset = parseResetDate(b.reset_time)
                 return AgentQuotaBucket(
                     id: id,
@@ -264,9 +420,20 @@ enum AntigravityUsageParser {
             throw ParseError.emptyGroups
         }
 
+        let resolvedProviderName: String = {
+            if let explicit = root.provider_name?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !explicit.isEmpty,
+               providerKind != .antigravity {
+                return explicit
+            }
+            return providerName
+        }()
+
         return AgentQuotaSnapshot(
-            provider: .antigravity,
-            descriptionText: root.command?.data?.description,
+            accountId: accountId,
+            providerName: resolvedProviderName,
+            provider: providerKind,
+            descriptionText: root.command?.data?.description ?? root.description,
             groups: groups,
             fetchedAtMs: Int64(now.timeIntervalSince1970 * 1000.0)
         )
