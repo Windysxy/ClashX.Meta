@@ -15,10 +15,15 @@ final class WidgetSnapshotPublisher {
     private let fm = FileManager.default
     private var lastTimelineReload = Date.distantPast
     private let minReloadInterval: TimeInterval = 15
+    private var isPublishing = false
 
     private init() {}
 
     func publishSnapshot(forceReloadTimeline: Bool = false) {
+        guard !isPublishing else { return }
+        isPublishing = true
+        defer { isPublishing = false }
+
         let envelope = buildCurrentEnvelope()
         guard let data = try? WidgetSnapshotStorage.encode(envelope) else { return }
 

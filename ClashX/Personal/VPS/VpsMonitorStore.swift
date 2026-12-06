@@ -13,6 +13,7 @@ final class VpsMonitorStore: ObservableObject {
     @Published private(set) var accounts: [VpsAccountConfig] = []
     @Published var selectedAccountId: String? {
         didSet {
+            guard !isLoadingFromDisk else { return }
             persistCache()
             WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
         }
@@ -21,6 +22,8 @@ final class VpsMonitorStore: ObservableObject {
     @Published private(set) var usagePoints: [String: [VpsUsagePoint]] = [:]
     @Published var isRefreshing = false
     @Published var errorMessage: String?
+
+    private var isLoadingFromDisk = false
 
     private let fm = FileManager.default
     private let encoder: JSONEncoder = {
@@ -60,6 +63,8 @@ final class VpsMonitorStore: ObservableObject {
     }
 
     func loadFromDisk() {
+        isLoadingFromDisk = true
+        defer { isLoadingFromDisk = false }
         if let data = try? Data(contentsOf: accountsFileURL),
            let decoded = try? decoder.decode([VpsAccountConfig].self, from: data) {
             accounts = decoded
