@@ -60,6 +60,9 @@ struct VpsStatusView: View {
                 .padding(16)
             }
         }
+        .onAppear {
+            Task { await store.refreshIfStale() }
+        }
         .sheet(isPresented: $showAddAccountSheet) {
             VpsAccountEditorSheet(account: nil) { newAcc in
                 store.saveAccount(newAcc)
@@ -81,7 +84,7 @@ struct VpsStatusView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("搬瓦工 KiwiVM VPS 监控")
                     .font(.headline)
-                Text("纯手动刷新（无后台轮询）· 60 秒状态冷却 / 10 分钟趋势缓存 / 限流自动退避 5 分钟")
+                Text("后台每 30 分钟静默同步状态（15 分钟缓存）· 切页 2 分钟 / 趋势 10 分钟 TTL · 手动 5 秒防抖")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -122,6 +125,7 @@ struct VpsStatusView: View {
                         let snap = store.snapshots[acc.id]
                         Button {
                             store.selectedAccountId = acc.id
+                            Task { await store.refreshIfStale() }
                         } label: {
                             HStack(spacing: 6) {
                                 Circle()

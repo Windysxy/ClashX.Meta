@@ -115,6 +115,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         await AppVersionUtil.showUpgradeAlert()
         ICloudManager.shared.setup()
         TrafficStatsManager.shared.startObserving()
+        VpsMonitorStore.shared.startPeriodicRefresh()
         WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
 
         if WebPortalManager.hasWebProtal {
@@ -167,6 +168,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
+        VpsMonitorStore.shared.stopPeriodicRefresh()
         TrafficStatsManager.shared.flushAndFinish()
         NetworkChangeNotifier.stop()
             Task {
