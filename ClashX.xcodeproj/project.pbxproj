@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200020000000000000211 /* TrafficStatsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000211 /* TrafficStatsModels.swift */; };
+		A1B200020000000000000212 /* TrafficStatsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000212 /* TrafficStatsEngine.swift */; };
+		A1B200020000000000000213 /* TrafficStatsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000213 /* TrafficStatsManager.swift */; };
+		A1B200020000000000000214 /* KiwiVmModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000214 /* KiwiVmModels.swift */; };
+		A1B200020000000000000215 /* KiwiVmClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000215 /* KiwiVmClient.swift */; };
+		A1B200020000000000000216 /* VpsMonitorStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000216 /* VpsMonitorStore.swift */; };
+		A1B200020000000000000217 /* TrafficStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000217 /* TrafficStatsView.swift */; };
+		A1B200020000000000000218 /* VpsStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000218 /* VpsStatusView.swift */; };
 		A1B200020000000000000201 /* ProxyNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000201 /* ProxyNode.swift */; };
 		A1B200020000000000000202 /* ProxyNodeUriParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000202 /* ProxyNodeUriParser.swift */; };
 		A1B200020000000000000203 /* NodeYamlBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000203 /* NodeYamlBuilder.swift */; };
@@ -251,6 +259,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B200010000000000000211 /* TrafficStatsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsModels.swift; sourceTree = "<group>"; };
+		A1B200010000000000000212 /* TrafficStatsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsEngine.swift; sourceTree = "<group>"; };
+		A1B200010000000000000213 /* TrafficStatsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsManager.swift; sourceTree = "<group>"; };
+		A1B200010000000000000214 /* KiwiVmModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiwiVmModels.swift; sourceTree = "<group>"; };
+		A1B200010000000000000215 /* KiwiVmClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KiwiVmClient.swift; sourceTree = "<group>"; };
+		A1B200010000000000000216 /* VpsMonitorStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VpsMonitorStore.swift; sourceTree = "<group>"; };
+		A1B200010000000000000217 /* TrafficStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficStatsView.swift; sourceTree = "<group>"; };
+		A1B200010000000000000218 /* VpsStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VpsStatusView.swift; sourceTree = "<group>"; };
 		A1B200010000000000000201 /* ProxyNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyNode.swift; sourceTree = "<group>"; };
 		A1B200010000000000000202 /* ProxyNodeUriParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyNodeUriParser.swift; sourceTree = "<group>"; };
 		A1B200010000000000000203 /* NodeYamlBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeYamlBuilder.swift; sourceTree = "<group>"; };
@@ -487,10 +503,48 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1B200010000000000000104 /* Traffic */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000211 /* TrafficStatsModels.swift */,
+				A1B200010000000000000212 /* TrafficStatsEngine.swift */,
+				A1B200010000000000000213 /* TrafficStatsManager.swift */,
+			);
+			path = Traffic;
+			sourceTree = "<group>";
+		};
+		A1B200010000000000000105 /* VPS */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000214 /* KiwiVmModels.swift */,
+				A1B200010000000000000215 /* KiwiVmClient.swift */,
+				A1B200010000000000000216 /* VpsMonitorStore.swift */,
+			);
+			path = VPS;
+			sourceTree = "<group>";
+		};
+		A1B200010000000000000106 /* Traffic */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000217 /* TrafficStatsView.swift */,
+			);
+			path = Traffic;
+			sourceTree = "<group>";
+		};
+		A1B200010000000000000107 /* VPS */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000218 /* VpsStatusView.swift */,
+			);
+			path = VPS;
+			sourceTree = "<group>";
+		};
 		A1B200010000000000000101 /* Personal */ = {
 			isa = PBXGroup;
 			children = (
 				A1B200010000000000000102 /* Nodes */,
+				A1B200010000000000000104 /* Traffic */,
+				A1B200010000000000000105 /* VPS */,
 			);
 			path = Personal;
 			sourceTree = "<group>";
@@ -634,6 +688,8 @@
 			children = (
 				01BCDAD22C9ECD010028FA94 /* Overview */,
 				A1B200010000000000000103 /* Nodes */,
+				A1B200010000000000000106 /* Traffic */,
+				A1B200010000000000000107 /* VPS */,
 				01BCDADF2C9ECD010028FA94 /* Proxies */,
 				01BCDADA2C9ECD010028FA94 /* Providers */,
 				01BCDAE22C9ECD010028FA94 /* Rules */,
@@ -1125,6 +1181,14 @@
 			files = (
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
 				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
+				A1B200020000000000000211 /* TrafficStatsModels.swift in Sources */,
+				A1B200020000000000000212 /* TrafficStatsEngine.swift in Sources */,
+				A1B200020000000000000213 /* TrafficStatsManager.swift in Sources */,
+				A1B200020000000000000214 /* KiwiVmModels.swift in Sources */,
+				A1B200020000000000000215 /* KiwiVmClient.swift in Sources */,
+				A1B200020000000000000216 /* VpsMonitorStore.swift in Sources */,
+				A1B200020000000000000217 /* TrafficStatsView.swift in Sources */,
+				A1B200020000000000000218 /* VpsStatusView.swift in Sources */,
 				A1B200020000000000000202 /* ProxyNodeUriParser.swift in Sources */,
 				A1B200020000000000000203 /* NodeYamlBuilder.swift in Sources */,
 				A1B200020000000000000204 /* ProxySubscriptionFetcher.swift in Sources */,

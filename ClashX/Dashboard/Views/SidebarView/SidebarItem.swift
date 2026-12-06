@@ -14,6 +14,8 @@ enum SidebarItem: String, Identifiable, CaseIterable {
     
 	case overview = "Overview"
 	case nodes = "Nodes"
+	case traffic = "Traffic"
+	case vps = "VPS"
 	case proxies = "Proxies"
 	case rules = "Rules"
 	case conns = "Conns"
@@ -26,6 +28,10 @@ enum SidebarItem: String, Identifiable, CaseIterable {
             "chart.bar.xaxis"
 		case .nodes:
 			"server.rack"
+		case .traffic:
+			"chart.pie.fill"
+		case .vps:
+			"cloud.fill"
 		case .proxies:
 			"globe.asia.australia"
 		case .rules:

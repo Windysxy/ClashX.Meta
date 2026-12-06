@@ -92,6 +92,10 @@ private struct DashboardSelectedPageView: View {
 				OverviewView()
 			case .nodes:
 				NodesView()
+			case .traffic:
+				TrafficStatsView()
+			case .vps:
+				VpsStatusView()
 			case .proxies:
 				switch proxyContentSegment {
 				case .proxyList:

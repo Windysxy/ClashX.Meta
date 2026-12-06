@@ -27,6 +27,12 @@ struct SidebarView: View {
 			SidebarLabel(item: .nodes)
 				.tag(SidebarItem.nodes)
 			
+			SidebarLabel(item: .traffic)
+				.tag(SidebarItem.traffic)
+			
+			SidebarLabel(item: .vps)
+				.tag(SidebarItem.vps)
+			
 			SidebarLabel(item: .proxies)
 				.tag(SidebarItem.proxies)
 			

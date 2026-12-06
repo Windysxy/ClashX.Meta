@@ -113,6 +113,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         await AppVersionUtil.showUpgradeAlert()
         ICloudManager.shared.setup()
+        TrafficStatsManager.shared.startObserving()
 
         if WebPortalManager.hasWebProtal {
             WebPortalManager.shared.addWebProtalMenuItem(&statusMenu)
@@ -164,6 +165,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
+        TrafficStatsManager.shared.flushAndFinish()
         NetworkChangeNotifier.stop()
             Task {
             await ExitManager.shared.handleWillTerminate()

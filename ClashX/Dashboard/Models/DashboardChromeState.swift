@@ -39,7 +39,7 @@ final class DashboardChromeState: ObservableObject {
 		switch selection {
 		case .proxies, .rules, .conns:
 			return true
-		case .overview, .nodes, .config, .logs, .none:
+		case .overview, .nodes, .traffic, .vps, .config, .logs, .none:
 			return false
 		}
 	}
