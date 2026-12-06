@@ -52,10 +52,14 @@ final class WidgetSnapshotPublisher {
         let nodes = NodeStore.shared
         let vps = VpsMonitorStore.shared
 
-        let isRunning = ConfigManager.shared.kernelState.isOperational
+        let coreRunning = ConfigManager.shared.kernelState.isOperational
+        let proxyActive = ProxyManager.shared.isIconActive
+        let isRunning = coreRunning && proxyActive
         let mode = ConfigOverride.shared.mode.rawValue
         let activeProfile = ConfigManager.selectConfigName
         let activeNode: String = {
+            if !coreRunning { return "内核未运行" }
+            if !proxyActive { return "待命（未接管）" }
             if let saved = ConfigManager.selectedProxyRecords.first(where: { $0.config == activeProfile && $0.group == "PROXY" })?.selected,
                !saved.isEmpty {
                 return saved

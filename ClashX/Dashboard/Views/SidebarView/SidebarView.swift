@@ -20,41 +20,48 @@ struct SidebarView: View {
 	@State private var isActive = false
 	
     var body: some View {
-		List(selection: $selection) {
-			SidebarLabel(item: .overview)
-				.tag(SidebarItem.overview)
-			
-			SidebarLabel(item: .nodes)
-				.tag(SidebarItem.nodes)
-			
-			SidebarLabel(item: .traffic)
-				.tag(SidebarItem.traffic)
-			
-			SidebarLabel(item: .vps)
-				.tag(SidebarItem.vps)
-			
-			SidebarLabel(item: .proxies)
-				.tag(SidebarItem.proxies)
-			
-			SidebarLabel(item: .rules)
-				.tag(SidebarItem.rules)
-			
-			SidebarLabel(item: .conns)
-				.tag(SidebarItem.conns)
-			
-			SidebarLabel(item: .config)
-				.tag(SidebarItem.config)
-			
-			SidebarLabel(item: .logs)
-				.tag(SidebarItem.logs)
+		VStack(spacing: 0) {
+			List(selection: $selection) {
+				SidebarLabel(item: .overview)
+					.tag(SidebarItem.overview)
+				
+				SidebarLabel(item: .nodes)
+					.tag(SidebarItem.nodes)
+				
+				SidebarLabel(item: .traffic)
+					.tag(SidebarItem.traffic)
+				
+				SidebarLabel(item: .vps)
+					.tag(SidebarItem.vps)
+				
+				SidebarLabel(item: .proxies)
+					.tag(SidebarItem.proxies)
+				
+				SidebarLabel(item: .rules)
+					.tag(SidebarItem.rules)
+				
+				SidebarLabel(item: .conns)
+					.tag(SidebarItem.conns)
+				
+				SidebarLabel(item: .config)
+					.tag(SidebarItem.config)
+				
+				SidebarLabel(item: .logs)
+					.tag(SidebarItem.logs)
+			}
+			.introspect(.table, on: .macOS(.v12...)) {
+				$0.refusesFirstResponder = true
+				$0.allowsEmptySelection = false
+			}
+			.listStyle(.sidebar)
+			.focusable(false)
+			.id(reloadID)
+
+			Divider()
+
+			ProxyControlStatusCard()
+				.padding(10)
 		}
-		.introspect(.table, on: .macOS(.v12...)) {
-			$0.refusesFirstResponder = true
-			$0.allowsEmptySelection = false
-		}
-		.listStyle(.sidebar)
-        .focusable(false)
-		.id(reloadID)
 		.onAppear {
 			isActive = true
 			if ConfigOverride.shared.logLevel == .unknow {

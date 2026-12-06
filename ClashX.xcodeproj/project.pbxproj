@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200040000000000000201 /* ProxyControlStatusCard.swift */; };
 		A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
 		A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */; };
 		A1B200030000000000000303 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
@@ -282,6 +283,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B200040000000000000201 /* ProxyControlStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyControlStatusCard.swift; sourceTree = "<group>"; };
 		A1B200030000000000000201 /* WidgetSharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedSnapshot.swift; sourceTree = "<group>"; };
 		A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotPublisher.swift; sourceTree = "<group>"; };
 		A1B200030000000000000203 /* ClashXWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClashXWidgetsBundle.swift; sourceTree = "<group>"; };
@@ -763,6 +765,7 @@
 				01BCDAE42C9ECD010028FA94 /* SidebarItem.swift */,
 				01BCDAE52C9ECD010028FA94 /* SidebarLabel.swift */,
 				01BCDAE72C9ECD010028FA94 /* SidebarView.swift */,
+				A1B200040000000000000201 /* ProxyControlStatusCard.swift */,
 			);
 			path = SidebarView;
 			sourceTree = "<group>";
@@ -1275,6 +1278,7 @@
 			files = (
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
 				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
+				A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */,
 				A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */,
 				A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */,
 				A1B200020000000000000211 /* TrafficStatsModels.swift in Sources */,

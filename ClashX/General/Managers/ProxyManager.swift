@@ -12,7 +12,7 @@ import RxSwift
 /// Owns user intent, runtime state, and SSID suspend for both the macOS system proxy
 /// and the Clash TUN mode. All write paths run through here.
 @MainActor
-final class ProxyManager: NSObject {
+final class ProxyManager: NSObject, ObservableObject {
     static let shared = ProxyManager()
 
     // MARK: - Nested Types
@@ -54,8 +54,10 @@ final class ProxyManager: NSObject {
 
     let stateDidChange = PublishRelay<StateSnapshot>()
 
-    /// Combine mirror of runtimeState.tunActive for SwiftUI (ConfigView toggle sync).
+    /// Combine mirrors of runtimeState for SwiftUI (ConfigView & Sidebar ProxyControlStatusCard).
     @Published private(set) var runtimeTunActive: Bool = false
+    @Published private(set) var runtimeSystemProxyActive: Bool = false
+    @Published private(set) var runtimeSystemProxySetByOther: Bool = false
 
     /// Monotonically increasing counter; stale TUN XPC completions are discarded.
     private var tunApplyGeneration: UInt64 = 0
@@ -436,6 +438,9 @@ final class ProxyManager: NSObject {
     private func notifyStateChanged() {
         stateDidChange.accept(state)
         runtimeTunActive = runtimeState.tunActive
+        runtimeSystemProxyActive = runtimeState.systemProxyActive
+        runtimeSystemProxySetByOther = runtimeState.systemProxySetByOther
+        WidgetSnapshotPublisher.shared.publishSnapshot(forceReloadTimeline: true)
     }
 
     private func isAnySystemProxySet() -> Bool {
