@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200020000000000000201 /* ProxyNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000201 /* ProxyNode.swift */; };
+		A1B200020000000000000202 /* ProxyNodeUriParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000202 /* ProxyNodeUriParser.swift */; };
+		A1B200020000000000000203 /* NodeYamlBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000203 /* NodeYamlBuilder.swift */; };
+		A1B200020000000000000204 /* ProxySubscriptionFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000204 /* ProxySubscriptionFetcher.swift */; };
+		A1B200020000000000000205 /* NodeConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000205 /* NodeConfigManager.swift */; };
+		A1B200020000000000000206 /* NodesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000206 /* NodesView.swift */; };
+		A1B200020000000000000301 /* default_rules.yaml in Resources */ = {isa = PBXBuildFile; fileRef = A1B200010000000000000301 /* default_rules.yaml */; };
 		0106179F2AF38EFA005C7877 /* Command.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49FEC6682AD9369C00BAD9F5 /* Command.swift */; };
 		010C40CD303DEB7A00FCB252 /* DashboardChromeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010C40CC303DEB7A00FCB252 /* DashboardChromeState.swift */; };
 		010C40CF303DEC5600FCB252 /* DashboardToolbarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010C40CE303DEC5600FCB252 /* DashboardToolbarController.swift */; };
@@ -244,6 +251,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B200010000000000000201 /* ProxyNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyNode.swift; sourceTree = "<group>"; };
+		A1B200010000000000000202 /* ProxyNodeUriParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyNodeUriParser.swift; sourceTree = "<group>"; };
+		A1B200010000000000000203 /* NodeYamlBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeYamlBuilder.swift; sourceTree = "<group>"; };
+		A1B200010000000000000204 /* ProxySubscriptionFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxySubscriptionFetcher.swift; sourceTree = "<group>"; };
+		A1B200010000000000000205 /* NodeConfigManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodeConfigManager.swift; sourceTree = "<group>"; };
+		A1B200010000000000000206 /* NodesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NodesView.swift; sourceTree = "<group>"; };
+		A1B200010000000000000301 /* default_rules.yaml */ = {isa = PBXFileReference; lastKnownFileType = text; path = default_rules.yaml; sourceTree = "<group>"; };
 		010C40CC303DEB7A00FCB252 /* DashboardChromeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardChromeState.swift; sourceTree = "<group>"; };
 		010C40CE303DEC5600FCB252 /* DashboardToolbarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardToolbarController.swift; sourceTree = "<group>"; };
 		01110D9D2FD51EF60015D815 /* meta-rules-dat */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "meta-rules-dat"; sourceTree = "<group>"; };
@@ -473,6 +487,34 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1B200010000000000000101 /* Personal */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000102 /* Nodes */,
+			);
+			path = Personal;
+			sourceTree = "<group>";
+		};
+		A1B200010000000000000102 /* Nodes */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000201 /* ProxyNode.swift */,
+				A1B200010000000000000202 /* ProxyNodeUriParser.swift */,
+				A1B200010000000000000203 /* NodeYamlBuilder.swift */,
+				A1B200010000000000000204 /* ProxySubscriptionFetcher.swift */,
+				A1B200010000000000000205 /* NodeConfigManager.swift */,
+			);
+			path = Nodes;
+			sourceTree = "<group>";
+		};
+		A1B200010000000000000103 /* Nodes */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200010000000000000206 /* NodesView.swift */,
+			);
+			path = Nodes;
+			sourceTree = "<group>";
+		};
 		01BCDAA92C9EC9DD0028FA94 /* Dashboard */ = {
 			isa = PBXGroup;
 			children = (
@@ -591,6 +633,7 @@
 			isa = PBXGroup;
 			children = (
 				01BCDAD22C9ECD010028FA94 /* Overview */,
+				A1B200010000000000000103 /* Nodes */,
 				01BCDADF2C9ECD010028FA94 /* Proxies */,
 				01BCDADA2C9ECD010028FA94 /* Providers */,
 				01BCDAE22C9ECD010028FA94 /* Rules */,
@@ -777,6 +820,7 @@
 			children = (
 				01C1462928962E4E00346AF3 /* com.metacubex.ClashX.ProxyConfigHelper.meta.gz */,
 				4989F98D20D0AE990001E564 /* sampleConfig.yaml */,
+				A1B200010000000000000301 /* default_rules.yaml */,
 				01E33AB429B5C5E300FD1006 /* menu_icon@2x.png */,
 				01110D9E2FD51EF60015D815 /* dashboard */,
 				01110D9D2FD51EF60015D815 /* meta-rules-dat */,
@@ -870,6 +914,7 @@
 				496322202AA5D88100854231 /* Actions */,
 				4989F98520D0AA300001E564 /* ViewControllers */,
 				01BCDAA92C9EC9DD0028FA94 /* Dashboard */,
+				A1B200010000000000000101 /* Personal */,
 				49761DA521C9490400AE13EF /* Resources */,
 				49CF3B3A20CD783A001EBF94 /* Support Files */,
 				49CF3B2020CD7463001EBF94 /* AppDelegate.swift */,
@@ -1054,6 +1099,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				01110D9F2FD51EF60015D815 /* meta-rules-dat in Resources */,
+				A1B200020000000000000301 /* default_rules.yaml in Resources */,
 				01110DA02FD51EF60015D815 /* dashboard in Resources */,
 				011C61403039B4A200374954 /* Dashboard.storyboard in Resources */,
 				01F336352AD10D0B0048AF77 /* ProxySetting.sdef in Resources */,
@@ -1078,6 +1124,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
+				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
+				A1B200020000000000000202 /* ProxyNodeUriParser.swift in Sources */,
+				A1B200020000000000000203 /* NodeYamlBuilder.swift in Sources */,
+				A1B200020000000000000204 /* ProxySubscriptionFetcher.swift in Sources */,
+				A1B200020000000000000205 /* NodeConfigManager.swift in Sources */,
+				A1B200020000000000000206 /* NodesView.swift in Sources */,
 				0181B0913039FA7D002ED958 /* SubscriptionUsageCardView.swift in Sources */,
 				010C40CF303DEC5600FCB252 /* DashboardToolbarController.swift in Sources */,
 				01F335CE2AD10D0B0048AF77 /* RemoteConfigViewController.swift in Sources */,

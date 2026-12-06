@@ -90,6 +90,8 @@ private struct DashboardSelectedPageView: View {
 			switch selection {
 			case .overview:
 				OverviewView()
+			case .nodes:
+				NodesView()
 			case .proxies:
 				switch proxyContentSegment {
 				case .proxyList:

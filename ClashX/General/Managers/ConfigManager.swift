@@ -197,7 +197,7 @@ extension ConfigManager {
         }
     }
 	
-	static var useSwiftUIDashboard: Bool = UserDefaults.standard.object(forKey: "useSwiftUIDashboard") as? Bool ?? false {
+	static var useSwiftUIDashboard: Bool = UserDefaults.standard.object(forKey: "useSwiftUIDashboard") as? Bool ?? true {
 		didSet {
 			UserDefaults.standard.set(useSwiftUIDashboard, forKey: "useSwiftUIDashboard")
 		}

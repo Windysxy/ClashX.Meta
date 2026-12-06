@@ -24,6 +24,9 @@ struct SidebarView: View {
 			SidebarLabel(item: .overview)
 				.tag(SidebarItem.overview)
 			
+			SidebarLabel(item: .nodes)
+				.tag(SidebarItem.nodes)
+			
 			SidebarLabel(item: .proxies)
 				.tag(SidebarItem.proxies)
 			
