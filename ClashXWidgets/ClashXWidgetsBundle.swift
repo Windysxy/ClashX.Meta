@@ -53,9 +53,16 @@ struct ClashWidgetProvider: TimelineProvider {
                 ),
                 vps: nil
             )
-        let entry = ClashWidgetEntry(date: now, envelope: env, isPlaceholder: false)
-        let nextRefresh = Calendar.current.date(byAdding: .minute, value: 5, to: now) ?? now.addingTimeInterval(300)
-        completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+        let offsetsMin = [0, 1, 2, 5, 10, 15, 20, 30, 45, 60]
+        let entries = offsetsMin.map { mins in
+            ClashWidgetEntry(
+                date: now.addingTimeInterval(TimeInterval(mins * 60)),
+                envelope: env,
+                isPlaceholder: false
+            )
+        }
+        let nextRefresh = Calendar.current.date(byAdding: .minute, value: 60, to: now) ?? now.addingTimeInterval(3600)
+        completion(Timeline(entries: entries, policy: .after(nextRefresh)))
     }
 }
 
@@ -279,16 +286,21 @@ private struct VpsStatusWidgetView: View {
 
     private func smallLayout(_ vps: WidgetVpsSnapshot) -> some View {
         let tint = progressColor(vps)
-        return VStack(alignment: .leading, spacing: 6) {
+        let refreshedAgo = WidgetTimeFormat.relativeAgo(from: vps.fetchedAt, now: entry.date)
+        return VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 5) {
                 Circle().fill(vps.hasAnyAlert ? Color.red : Color.green).frame(width: 7, height: 7)
                 Text(vps.displayName)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
-                Spacer()
+                Spacer(minLength: 2)
+                Text(refreshedAgo)
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
 
-            Spacer(minLength: 2)
+            Spacer(minLength: 1)
 
             Text(String(format: "%.1f%%", vps.usagePercent))
                 .font(.title.weight(.bold).monospacedDigit())
@@ -309,7 +321,7 @@ private struct VpsStatusWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
-            Spacer(minLength: 2)
+            Spacer(minLength: 1)
 
             Text(vps.hasAnyAlert && !vps.alertSummary.isEmpty ? "⚠ \(vps.alertSummary)" : vps.resetCountdown)
                 .font(.caption2)
@@ -321,7 +333,8 @@ private struct VpsStatusWidgetView: View {
 
     private func mediumLayout(_ vps: WidgetVpsSnapshot) -> some View {
         let tint = progressColor(vps)
-        return VStack(alignment: .leading, spacing: 8) {
+        let refreshedAgo = WidgetTimeFormat.relativeAgo(from: vps.fetchedAt, now: entry.date)
+        return VStack(alignment: .leading, spacing: 7) {
             HStack {
                 HStack(spacing: 6) {
                     Circle().fill(vps.hasAnyAlert ? Color.red : Color.green).frame(width: 8, height: 8)
@@ -370,23 +383,38 @@ private struct VpsStatusWidgetView: View {
 
             Divider()
 
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 Label(vps.resetCountdown, systemImage: "clock")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
-                Spacer()
+                Spacer(minLength: 4)
                 Text("Load \(vps.loadAverage)")
                     .font(.caption2.monospacedDigit())
                     .foregroundColor(.secondary)
-                if let memUsed = vps.memUsedBytes {
-                    Text("RAM \(WidgetByteFormat.bytes(memUsed))")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
-                }
+                    .lineLimit(1)
+                Label("上次刷新 \(refreshedAgo)", systemImage: "arrow.clockwise")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
         }
         .padding(2)
+    }
+}
+
+// MARK: - Relative Time Formatter
+
+private enum WidgetTimeFormat {
+    static func relativeAgo(from date: Date, now: Date) -> String {
+        let diff = max(0, Int(now.timeIntervalSince(date)))
+        if diff < 60 { return "刚刚" }
+        let mins = diff / 60
+        if mins < 60 { return "\(mins) 分钟前" }
+        let hours = mins / 60
+        if hours < 24 { return "\(hours) 小时前" }
+        let days = hours / 24
+        return "\(days) 天前"
     }
 }
 
