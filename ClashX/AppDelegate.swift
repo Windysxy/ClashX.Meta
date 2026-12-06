@@ -91,6 +91,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             statusItem = statusItemView.statusItem
             statusMenu.delegate = self
             setupStatusMenuItemData()
+            StatusMenuOrganizer.shared.installIfNeeded(on: self)
             
             await self.postFinishLaunching()
         }

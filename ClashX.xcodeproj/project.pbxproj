@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A1B200050000000000000301 /* StatusMenuOrganizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200050000000000000201 /* StatusMenuOrganizer.swift */; };
 		A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200040000000000000201 /* ProxyControlStatusCard.swift */; };
 		A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000201 /* WidgetSharedSnapshot.swift */; };
 		A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */; };
@@ -283,6 +284,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A1B200050000000000000201 /* StatusMenuOrganizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMenuOrganizer.swift; sourceTree = "<group>"; };
 		A1B200040000000000000201 /* ProxyControlStatusCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyControlStatusCard.swift; sourceTree = "<group>"; };
 		A1B200030000000000000201 /* WidgetSharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSharedSnapshot.swift; sourceTree = "<group>"; };
 		A1B200030000000000000202 /* WidgetSnapshotPublisher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshotPublisher.swift; sourceTree = "<group>"; };
@@ -541,6 +543,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A1B200050000000000000101 /* Menu */ = {
+			isa = PBXGroup;
+			children = (
+				A1B200050000000000000201 /* StatusMenuOrganizer.swift */,
+			);
+			path = Menu;
+			sourceTree = "<group>";
+		};
 		A1B200030000000000000101 /* Widgets */ = {
 			isa = PBXGroup;
 			children = (
@@ -603,6 +613,7 @@
 				A1B200010000000000000104 /* Traffic */,
 				A1B200010000000000000105 /* VPS */,
 				A1B200030000000000000101 /* Widgets */,
+				A1B200050000000000000101 /* Menu */,
 			);
 			path = Personal;
 			sourceTree = "<group>";
@@ -1278,6 +1289,7 @@
 			files = (
 				01F335CD2AD10D0B0048AF77 /* UnsafePointer+bridge.swift in Sources */,
 				A1B200020000000000000201 /* ProxyNode.swift in Sources */,
+				A1B200050000000000000301 /* StatusMenuOrganizer.swift in Sources */,
 				A1B200040000000000000301 /* ProxyControlStatusCard.swift in Sources */,
 				A1B200030000000000000301 /* WidgetSharedSnapshot.swift in Sources */,
 				A1B200030000000000000302 /* WidgetSnapshotPublisher.swift in Sources */,

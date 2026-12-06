@@ -32,6 +32,10 @@ for i, line in enumerate(lines):
                 skip_next = False
             continue
         skip_next = False
+    if line.strip() == "unified-delay: true":
+        out.append(line)
+        out.append("find-process-mode: always\n")
+        continue
     out.append(line)
 
 with open(dst, "w", encoding="utf-8") as f:
