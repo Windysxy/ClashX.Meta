@@ -1,118 +1,207 @@
-name: ClashX
+name: Release macOS (Personal Enhanced)
 
 on:
   push:
-    tags: [ v* ]
+    tags:
+      - 'v*'
   workflow_dispatch:
+    inputs:
+      version_tag:
+        description: 'Version label for manual build (e.g. v1.4.49-test)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
-  build:
-    runs-on: xcode-27
+  build-and-release:
+    runs-on: macos-26
     env:
       MIHOMO_TAG: v1.19.34
       GH_TOKEN: ${{ github.token }}
-      
+
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    - uses: actions/checkout@v6
-      with:
-        fetch-depth: 0
+      - name: Select latest available Xcode
+        run: |
+          echo "Available Xcode installations:"
+          ls -d /Applications/Xcode*.app || true
+          LATEST_XCODE="$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          swift --version
 
-    - name: install deps
-      run: |
-        bash install_dependency.sh "$MIHOMO_TAG"
-        xcodebuild -resolvePackageDependencies -project ClashX.xcodeproj
+      - name: Install mihomo core, geo rules, and dashboards
+        run: |
+          bash install_dependency.sh "$MIHOMO_TAG"
 
-    - name: build infos
-      run: |
-        /usr/libexec/PlistBuddy -c "Set CFBundleVersion $(git rev-list --count origin/master..origin/meta)" ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString $(git describe --tags --abbrev=0)" ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c "Add coreVersion string $MIHOMO_TAG" ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c "Add gitBranch string $GITHUB_REF_NAME" ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c "Add gitCommit string ${GITHUB_SHA::7}" ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c "Add buildTime string $(date +%Y-%m-%d\ %H:%M)" ClashX/Info.plist
+      - name: Resolve version metadata
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            RAW_TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${{ inputs.version_tag }}" ]; then
+            RAW_TAG="${{ inputs.version_tag }}"
+          else
+            RAW_TAG="v1.4.49-dev-${GITHUB_SHA::7}"
+          fi
 
-        /usr/libexec/PlistBuddy -c 'Print CFBundleVersion' ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c 'Print coreVersion' ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c 'Print gitBranch' ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c 'Print gitCommit' ClashX/Info.plist
-        /usr/libexec/PlistBuddy -c 'Print buildTime' ClashX/Info.plist
+          # CFBundleShortVersionString must be clean numeric semver (strip leading 'v' and any suffix)
+          SHORT_VER="$(echo "$RAW_TAG" | sed -E 's/^v//' | sed -E 's/[^0-9.].*$//')"
+          if [ -z "$SHORT_VER" ]; then
+            SHORT_VER="1.4.49"
+          fi
+          BUILD_NUM="$(git rev-list --count HEAD)"
 
-    - name: build
-      run: |
-        xcodebuild archive -project ClashX.xcodeproj -scheme ClashX\ Meta -archivePath archive/ClashX.xcarchive -showBuildTimingSummary -allowProvisioningUpdates
+          /usr/libexec/PlistBuddy -c "Delete :coreVersion" ClashX/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Delete :gitBranch" ClashX/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Delete :gitCommit" ClashX/Info.plist 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Delete :buildTime" ClashX/Info.plist 2>/dev/null || true
 
-    - name: create zip
-      run: ditto -c -k --sequesterRsrc --keepParent archive/ClashX.xcarchive/Products/Applications/ClashX\ Meta.app "ClashX Meta.zip"
+          /usr/libexec/PlistBuddy -c "Add :coreVersion string $MIHOMO_TAG" ClashX/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :gitBranch string $GITHUB_REF_NAME" ClashX/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :gitCommit string ${GITHUB_SHA::7}" ClashX/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :buildTime string $(date -u +%Y-%m-%d\ %H:%M\ UTC)" ClashX/Info.plist
 
+          echo "raw_tag=$RAW_TAG" >> "$GITHUB_OUTPUT"
+          echo "short_ver=$SHORT_VER" >> "$GITHUB_OUTPUT"
+          echo "build_num=$BUILD_NUM" >> "$GITHUB_OUTPUT"
+          echo "Resolved: tag=$RAW_TAG short_ver=$SHORT_VER build_num=$BUILD_NUM"
 
-    - name: upload Artifact
-      uses: actions/upload-artifact@v7
-      if: "!startsWith(github.ref, 'refs/tags/')"
-      with:
-        name: "ClashX Meta.zip"
-        path: "*.zip"
+      - name: Resolve Swift packages
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project ClashX.xcodeproj \
+            -scheme "ClashX Meta" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm-packages"
 
-    - name: load sparkle-repo
-      uses: actions/checkout@v6
-      if: startsWith(github.ref, 'refs/tags/')
-      with:
-        ref: sparkle
-        path: 'sparkle-repo'
+      - name: Build Apple Silicon (arm64) Release
+        run: |
+          xcodebuild build \
+            -project ClashX.xcodeproj \
+            -scheme "ClashX Meta" \
+            -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/derived-arm64" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm-packages" \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="${{ steps.meta.outputs.short_ver }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.meta.outputs.build_num }}" \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_STYLE=Manual \
+            OTHER_CODE_SIGN_FLAGS=""
 
-    - name: preprocess sparkle-repo
-      if: startsWith(github.ref, 'refs/tags/')
-      run: |
-        rm -f sparkle-repo/*.delta
-        rm -rf sparkle-repo/old_updates
+          APP="$RUNNER_TEMP/derived-arm64/Build/Products/Release/ClashX Meta.app"
+          codesign --verify --deep --strict "$APP"
+          lipo -info "$APP/Contents/MacOS/ClashX Meta"
 
-        cd sparkle-repo
-        ruby <<'RUBY'
-        archives = Dir.glob('ClashX Meta *.zip')
-        sorted_archives = archives.sort_by do |archive|
-          version = archive[/ClashX Meta (.+)\.zip\z/, 1] || archive
-          Gem::Version.new(version.sub(/\Av/, ''))
-        end
+      - name: Build Universal (arm64 + x86_64) Release
+        run: |
+          xcodebuild build \
+            -project ClashX.xcodeproj \
+            -scheme "ClashX Meta" \
+            -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/derived-universal" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm-packages" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="${{ steps.meta.outputs.short_ver }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.meta.outputs.build_num }}" \
+            CODE_SIGN_IDENTITY="-" \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_STYLE=Manual \
+            OTHER_CODE_SIGN_FLAGS=""
 
-        if sorted_archives.length > 2
-          sorted_archives[0...-2].each { |archive| File.delete(archive) }
-        end
-        RUBY
-        cd ..
+          APP="$RUNNER_TEMP/derived-universal/Build/Products/Release/ClashX Meta.app"
+          codesign --verify --deep --strict "$APP"
+          lipo -info "$APP/Contents/MacOS/ClashX Meta"
 
-    - name: update sparkle-repo
-      if: startsWith(github.ref, 'refs/tags/')
-      run: |
-        git config --global user.name "github-actions[bot]"
-        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+      - name: Package DMG, ZIP, and SHA256SUMS
+        run: |
+          TAG="${{ steps.meta.outputs.raw_tag }}"
+          VER="${TAG#v}"
+          OUT_DIR="$GITHUB_WORKSPACE/dist"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
 
-        cp "ClashX Meta.zip" "sparkle-repo/ClashX Meta $GITHUB_REF_NAME.zip"
-        
-        gh release download -R sparkle-project/Sparkle -p 'Sparkle-*.tar.xz' -D /tmp --clobber
-        tar -xJf /tmp/Sparkle-*.tar.xz -C /tmp --strip-components=1 bin/generate_appcast
-        
-        echo '${{ secrets.ED_KEY }}' | /tmp/bin/generate_appcast --maximum-deltas 2 --ed-key-file - sparkle-repo
-        
-        cd sparkle-repo
-        git checkout --orphan temp-sparkle
+          package_variant() {
+            local variant="$1"
+            local app_path="$2"
+            local stage="$RUNNER_TEMP/stage-$variant"
+            rm -rf "$stage"
+            mkdir -p "$stage"
 
-        git add -A
-        git commit -m "Sparkle updates - $GITHUB_REF_NAME"
-      
+            ditto -c -k --sequesterRsrc --keepParent "$app_path" "$OUT_DIR/ClashX-Meta-${VER}-${variant}.zip"
+            ditto "$app_path" "$stage/ClashX Meta.app"
+            ln -s /Applications "$stage/Applications"
+            hdiutil create \
+              -volname "ClashX Meta ${VER} (${variant})" \
+              -srcfolder "$stage" \
+              -ov \
+              -format UDZO \
+              "$OUT_DIR/ClashX-Meta-${VER}-${variant}.dmg"
+            rm -rf "$stage"
+          }
 
-        git branch -D sparkle
-        git checkout -b sparkle
-        git branch -D temp-sparkle
+          package_variant "arm64" "$RUNNER_TEMP/derived-arm64/Build/Products/Release/ClashX Meta.app"
+          package_variant "universal" "$RUNNER_TEMP/derived-universal/Build/Products/Release/ClashX Meta.app"
 
-        git push --force-with-lease origin sparkle
+          (
+            cd "$OUT_DIR"
+            shasum -a 256 *.dmg *.zip > SHA256SUMS.txt
+          )
+          ls -lh "$OUT_DIR"
+          cat "$OUT_DIR/SHA256SUMS.txt"
 
-    - name: upload build to github
-      uses: softprops/action-gh-release@v3
-      if: startsWith(github.ref, 'refs/tags/')
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        generate_release_notes: true
-        files: |
-          ClashX Meta.zip
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClashX-Meta-${{ steps.meta.outputs.raw_tag }}
+          path: dist/*
+
+      - name: Prepare Release Notes
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          TAG="${{ steps.meta.outputs.raw_tag }}"
+          VER="${TAG#v}"
+          cat > "$RUNNER_TEMP/release_notes.md" <<EOF
+          ## ClashX Meta 个人增强版 ${TAG}（内置 mihomo ${MIHOMO_TAG}）
+
+          ### 下载选择
+          - **Apple Silicon（M1 / M2 / M3 / M4）**：推荐下载 \`ClashX-Meta-${VER}-arm64.dmg\`（或 \`.zip\`）
+          - **Intel Mac / 通用包**：下载 \`ClashX-Meta-${VER}-universal.dmg\`（或 \`.zip\`）
+
+          ### 首次安装说明（重要）
+          本版本由 GitHub Actions 云端自动构建并使用 ad-hoc 签名（无 Apple Developer 公证）。从浏览器下载后 macOS 会附加隔离标记，若打开时提示「已损坏，无法打开」，将 \`ClashX Meta.app\` 拖入 \`/Applications\` 后在终端执行一次：
+
+          \`\`\`bash
+          xattr -cr "/Applications/ClashX Meta.app"
+          \`\`\`
+
+          即可正常打开使用（需先手动退出其他占用系统代理或 TUN 的客户端）。
+
+          ### 核心增强特性
+          - 侧边栏常驻代理控制卡片（一键启停 TUN + 系统代理）与精简顶部菜单栏
+          - 内置 Shadowrocket 风格优化分流规则（含 \`find-process-mode: always\`）与多协议节点管理（支持 VLESS XHTTP / Reality / Hysteria2 / TUIC 等）
+          - 净代理流量精细化统计（按应用 / 域名 / 会话下钻，精确剔除 DIRECT）
+          - 搬瓦工 KiwiVM VPS 监控（Swift Charts 24h/7d/30d 趋势、与 Android 对齐的 30 分钟节流刷新与 429 退避）
+          - 多 Agent 可扩展 **AI 额度监控**（内置官方 \`agy usage --json\` 防风控调度，开放自定义脚本/本地 JSON 通用接入通道）
+          - 3 个 macOS 原生 WidgetKit 桌面小组件（代理状态与流量 / VPS 流量与状态 / AI 额度监控，支持小/中尺寸及相对「上次刷新」时间）
+          EOF
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ClashX Meta ${{ steps.meta.outputs.raw_tag }}
+          body_path: ${{ runner.temp }}/release_notes.md
+          generate_release_notes: true
+          files: dist/*
