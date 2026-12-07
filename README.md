@@ -53,7 +53,7 @@
 
 ## 下载与安装（推荐）
 
-直接前往 [GitHub Releases](https://github.com/Windysxy/ClashX.Meta/releases) 下载对应架构的 `.dmg` 或 `.zip` 安装包（由 GitHub Actions `macos-26` 云端自动构建，同时提供 **Apple Silicon `arm64`** 与 **Universal 通用包**）：
+直接前往 [GitHub Releases](https://github.com/Windysxy/ClashX.Meta/releases) 下载对应架构的 `.dmg` 或 `.zip` 安装包（由 GitHub Actions `xcode-27` 云端自动构建，同时提供 **Apple Silicon `arm64`** 与 **Universal 通用包**）：
 
 1. 双击 `.dmg` 将 `ClashX Meta.app` 拖入 `/Applications`。
 2. 因安装包采用本地 ad-hoc 签名（未做付费 Apple 公证），首次从浏览器下载打开若提示「已损坏，无法打开」，在终端执行一次去除隔离属性即可正常运行：
